@@ -1,36 +1,65 @@
 {
   "scopeName": "source.gret",
   "patterns": [
-    { "include": "#comments" },
-    { "include": "#strings" },
-    { "include": "#commands" },
-    { "include": "#blocks" }
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#commands"
+    },
+    {
+      "include": "#blocks"
+    }
   ],
   "repository": {
     "comments": {
       "patterns": [
-        { "name": "comment.line.number-sign.gret", "match": "#.*$" }
+        {
+          "name": "comment.line.number-sign.gret",
+          "match": "#.*$"
+        }
       ]
     },
     "strings": {
       "name": "string.quoted.double.gret",
-      "begin": "\\\"",
-      "end": "\\\"",
+      "begin": "\"",
+      "end": "\"",
       "patterns": [
-        { "name": "constant.character.escape.gret", "match": "\\\\\\\\." },
-        { "name": "keyword.operator.arithmetic.gret", "match": "[+*/%=-]" }
+        {
+          "name": "constant.character.escape.gret",
+          "match": "\\\\\\\\."
+        },
+        {
+          "name": "keyword.operator.arithmetic.gret",
+          "match": "[+*/%=-]"
+        }
       ]
     },
     "commands": {
       "patterns": [
-        { "name": "support.function.gret", "match": "\\\\bgret\\\\.use\\\\b" }
+        {
+          "name": "support.function.gret",
+          "match": "\\\\bgret\\\\.use\\\\b"
+        }
       ]
     },
     "blocks": {
       "patterns": [
-        { "name": "keyword.control.gret", "match": "\\\\bvoid\\\\b" },
-        { "name": "punctuation.section.block.begin.gret", "match": "[{}]" },
-        { "name": "punctuation.section.arguments.gret", "match": "[();]" }
+        {
+          "name": "keyword.control.gret",
+          "match": "\\\\bvoid\\\\b"
+        },
+        {
+          "name": "punctuation.section.block.begin.gret",
+          "match": "[{}]"
+        },
+        {
+          "name": "punctuation.section.arguments.gret",
+          "match": "[();]"
+        }
       ]
     }
   }
