@@ -1,5 +1,5 @@
 # Grammar
 
-This directory is the language grammar reference. The checked-in grammar currently contains only syntax explicitly approved by Gret's creator.
+This directory records the creator-approved Gret source grammar. Arithmetic is an expression inside the string argument of `gret.use`; it does not introduce another command.
 
-The parser implementation is currently in `compiler/gret.py`. Keep this grammar and parser behavior synchronized. Do not add language constructs until the creator supplies their exact syntax and semantics.
+Keep this grammar synchronized with `compiler/gret.py` and `runtime/vm.cpp`. Do not add new Gret commands or constructs without the creator's exact syntax and semantics.
