@@ -1,6 +1,6 @@
 # Gret
 
-Gret is an independent programming language project. Source files use the `.grt` extension.
+Gret is an independent programming language project. Source files use the **`.grt`** extension.
 
 ## First confirmed program
 
@@ -16,25 +16,35 @@ Output:
 hii
 ```
 
-This repository starts with the Python interpreter and C++17 native compiler backend. Only syntax explicitly decided by the language designer is implemented: `void { ... }` and `gret.use("...")`.
+Only syntax explicitly decided by the language creator is implemented: `void { ... }` and `gret.use("...")`. Unknown commands are rejected rather than assigned invented meanings.
+
+## Toolchain
+
+- Python interpreter (`gret.py`)
+- C++17 native compiler backend (generates C++ and invokes `g++` or `clang++`)
+- Lexer and parser with line-aware errors
+- Unit tests
+- VS Code-compatible language extension for `.grt` syntax highlighting and Run/Compile commands
 
 ## Requirements
 
 - Python 3.8+
-- C++17 compiler (`clang++` or `g++`) for native compilation
+- `g++` or `clang++` with C++17 support for native compilation
 
-## Run
+## Run with the interpreter
 
 ```sh
 python3 gret.py run examples/hello.grt
 ```
 
-## Compile
+## Compile to a native executable
 
 ```sh
 python3 gret.py compile examples/hello.grt --cxx clang++ -o hello
 ./hello
 ```
+
+On Windows, run `hello.exe`.
 
 ## Tests
 
@@ -42,4 +52,31 @@ python3 gret.py compile examples/hello.grt --cxx clang++ -o hello
 python3 -m unittest discover -s tests -v
 ```
 
-See `docs/` for the toolchain overview. Gret commands and syntax are defined by the language designer; do not add new commands without approval.
+## VS Code and VSCodroid
+
+This repository includes a VS Code language extension:
+
+- `package.json` — extension manifest and commands
+- `syntaxes/gret.tmLanguage.json` — syntax highlighting
+- `language-configuration.json` — brackets, comments and quotes
+- `extension.js` — Run Current File and Compile Current File commands
+
+Open this repository as a workspace in VS Code/VSCodroid. Open a `.grt` file to activate Gret language mode. Use the Command Palette and choose **Gret: Run Current File** or **Gret: Compile Current File**.
+
+The extension expects `gret.py` in the workspace root by default. You can set `gret.toolchainPath`, `gret.pythonPath`, and `gret.compilerPath` in editor settings.
+
+For a distributable VS Code extension package, install Node.js and run `npx @vscode/vsce package` from the repository root.
+
+## Termux
+
+```sh
+pkg update
+pkg install python clang
+python gret.py run examples/hello.grt
+python gret.py compile examples/hello.grt --cxx clang++ -o hello
+./hello
+```
+
+See `docs/architecture.md` for the compiler/interpreter pipeline.
+
+Gret's creator decides all language commands and syntax. Do not introduce new language commands without approval.
