@@ -30,6 +30,28 @@ The active bootstrap toolchain is **Python + C++**, with no JavaScript dependenc
 
 The C++ VM is a native executable. It does not invoke Node.js or a JavaScript runtime. The compiler and interpreters currently support only the creator-approved example above; this is an early bootstrap, not yet a full general-purpose language.
 
+## Repository layout
+
+| Directory | Responsibility | Status |
+|---|---|---|
+| `compiler/` | Python lexer, parser, compiler and interpreters | Active |
+| `runtime/` | C++17 native bytecode VM | Active |
+| `tests/` | Automated compiler and bytecode tests | Active |
+| `examples/` | Gret source examples | Active |
+| `Grammar/` | Gret grammar reference | Active, minimal |
+| `Include/` | Public runtime headers and embedding API | Reserved |
+| `Objects/` | Built-in values and object model | Reserved |
+| `Modules/` | Native modules and extension interface | Reserved |
+| `Lib/` | Gret standard library | Reserved |
+| `Programs/` | Toolchain command-line programs | Reserved |
+| `Tools/` | Developer and release tools | Reserved |
+| `Platforms/` | Platform-specific support | Reserved |
+| `PC/` | Windows-specific build support | Reserved |
+| `InternalDocs/` | Internal architecture documentation | Active |
+| `docs/` | User-facing technical documentation | Active |
+
+Reserved directories define future architectural boundaries; they are not claims that those subsystems are already implemented. See [InternalDocs/structure.md](InternalDocs/structure.md).
+
 ## Build and test on PC
 
 Requirements: Python 3.10+, a C++17 compiler, and CMake.
