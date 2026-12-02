@@ -30,7 +30,6 @@ function runCommand(command, args, title, cwd) {
 }
 
 function activate(context) {
-  const compiler = path.join(context.extensionPath, "compiler", "gret.py");
   context.subscriptions.push(
     vscode.commands.registerCommand("gret.runFile", () => {
       const file = activeFile();
