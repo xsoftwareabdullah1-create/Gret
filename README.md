@@ -80,3 +80,8 @@ See [docs/VSCODROID.md](docs/VSCODROID.md) for the Android setup. Extension inst
 ## Language design rule
 
 Gret's creator decides every language command and syntax. Do not add new language constructs without the creator defining their syntax and semantics.
+
+
+## Offline browser output
+
+Gret supports the creator-approved `button(input(click))` statement. Running a `.grt` file containing this statement with `gret filename.grt` generates a sibling `filename.html` file. Open it in a browser; it works offline and uses native HTML/CSS without JavaScript. See [docs/web-target.md](docs/web-target.md).
