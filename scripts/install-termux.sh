@@ -4,11 +4,20 @@ set -eu
 REPO_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 PYTHON_BIN="$(command -v python3 || true)"
 if [ -z "$PYTHON_BIN" ]; then
-  echo "Gret needs Python 3. Install it with: pkg install python" >&2
+  echo "Install Python once with: pkg install python" >&2
   exit 1
 fi
 
-BIN_DIR="${PREFIX:-$HOME/.local}/bin"
+if [ -n "${PREFIX:-}" ]; then
+  BIN_DIR="$PREFIX/bin"
+else
+  BIN_DIR="$HOME/.local/bin"
+  mkdir -p "$HOME/.local/bin"
+  RC="$HOME/.bashrc"
+  touch "$RC"
+  grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$RC" || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$RC"
+fi
+
 mkdir -p "$BIN_DIR"
 WRAPPER="$BIN_DIR/gret"
 {
@@ -21,9 +30,9 @@ EOF
 } > "$WRAPPER"
 chmod +x "$WRAPPER"
 
-echo "Installed Gret command: $WRAPPER"
-case ":$PATH:" in
-  *":$BIN_DIR:"*) ;;
-  *) echo "Add this to ~/.bashrc or ~/.zshrc: export PATH=\"$BIN_DIR:\$PATH\"" ;;
-esac
-echo "Try: gret examples/hello.grt"
+export PATH="$BIN_DIR:$PATH"
+echo "Gret command installed: $WRAPPER"
+echo "Run: gret filename.grt"
+if [ -z "${PREFIX:-}" ]; then
+  echo 'Open a new terminal or run: source ~/.bashrc'
+fi
