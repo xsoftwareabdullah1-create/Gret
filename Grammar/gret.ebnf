@@ -1,0 +1,5 @@
+(* Gret grammar: only creator-approved syntax is included. *)
+program   = "void", "{", { statement }, "}" ;
+statement = "gret.use", "(", string, ")", [ ";" ] ;
+string    = '"', { character | escape }, '"' ;
+escape    = "\\", ("n" | "r" | "t" | '"' | "\\") ;
