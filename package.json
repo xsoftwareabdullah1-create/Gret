@@ -23,11 +23,7 @@
         "extensions": [
           ".grt"
         ],
-        "configuration": "./language-configuration.json",
-        "icon": {
-          "light": "icons/gret-file.svg",
-          "dark": "icons/gret-file.svg"
-        }
+        "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
@@ -58,11 +54,6 @@
     "configuration": {
       "title": "Gret",
       "properties": {
-        "gret.pythonPath": {
-          "type": "string",
-          "default": "python3",
-          "description": "Python 3 executable available to the VSCodroid terminal, for example python3 or an absolute Termux path."
-        },
         "gret.vmPath": {
           "type": "string",
           "default": "gret-vm",
