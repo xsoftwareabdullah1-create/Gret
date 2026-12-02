@@ -59,8 +59,11 @@ pkg update
 pkg install git python cmake clang
 git clone https://github.com/xsoftwareabdullah1-create/Gret.git
 cd Gret
+bash scripts/install-termux.sh
 python -m unittest discover -s tests -v
-python compiler/gret.py run examples/hello.grt
+gret examples/hello.grt
+# or, without installing the command:
+python compiler/gret.py examples/hello.grt
 cmake -S . -B build
 cmake --build build
 ./build/gret-vm examples/hello.grbc
