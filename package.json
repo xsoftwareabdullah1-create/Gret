@@ -1,55 +1,32 @@
 {
   "name": "gret-language",
   "displayName": "Gret Language",
-  "description": "Language support for the independent Python Gret compiler and C++ virtual machine.",
-  "version": "0.3.0",
+  "description": "Gret .grt language support and run/compile commands for VS Code and VSCodroid.",
+  "version": "0.3.1",
   "publisher": "xsoftwareabdullah1-create",
   "license": "MIT",
   "engines": {
     "vscode": "^1.80.0"
   },
-  "categories": [
-    "Programming Languages"
-  ],
+  "categories": ["Programming Languages"],
   "main": "./extension.js",
   "contributes": {
-    "languages": [
-      {
-        "id": "gret",
-        "aliases": [
-          "Gret",
-          "gret"
-        ],
-        "extensions": [
-          ".grt"
-        ],
-        "configuration": "./language-configuration.json"
-      }
-    ],
-    "grammars": [
-      {
-        "language": "gret",
-        "scopeName": "source.gret",
-        "path": "./syntaxes/gret.tmLanguage.json"
-      }
-    ],
+    "languages": [{
+      "id": "gret",
+      "aliases": ["Gret", "gret"],
+      "extensions": [".grt"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "gret",
+      "scopeName": "source.gret",
+      "path": "./syntaxes/gret.tmLanguage.json"
+    }],
     "commands": [
-      {
-        "command": "gret.runFile",
-        "title": "Gret: Run Current File"
-      },
-      {
-        "command": "gret.compileFile",
-        "title": "Gret: Compile Current File"
-      },
-      {
-        "command": "gret.runBytecode",
-        "title": "Gret: Run Gret Bytecode"
-      },
-      {
-        "command": "gret.runNativeVm",
-        "title": "Gret: Run Bytecode with C++ VM"
-      }
+      {"command": "gret.runFile", "title": "Gret: Run Current File"},
+      {"command": "gret.compileFile", "title": "Gret: Compile Current File"},
+      {"command": "gret.runBytecode", "title": "Gret: Run Gret Bytecode"},
+      {"command": "gret.runNativeVm", "title": "Gret: Run Bytecode with C++ VM"}
     ],
     "configuration": {
       "title": "Gret",
@@ -57,12 +34,12 @@
         "gret.pythonPath": {
           "type": "string",
           "default": "python3",
-          "description": "Path to Python 3 for the Gret compiler and interpreter."
+          "description": "Python 3 executable available to the VSCodroid terminal, for example python3 or an absolute Termux path."
         },
         "gret.vmPath": {
           "type": "string",
           "default": "gret-vm",
-          "description": "Path to the compiled C++ Gret virtual machine."
+          "description": "Compiled Gret C++ VM executable; set an absolute path if it is not on PATH."
         }
       }
     }
