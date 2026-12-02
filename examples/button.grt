@@ -1,0 +1,3 @@
+void {
+    button(input(click))
+}
