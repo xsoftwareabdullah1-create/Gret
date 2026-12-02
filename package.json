@@ -1,13 +1,14 @@
 {
   "name": "gret-language",
   "displayName": "Gret Language",
-  "description": "Language support and native Gret compiler/interpreter commands for .grt files.",
-  "version": "0.2.0",
+  "description": "Language support for the independent Python Gret compiler and C++ virtual machine.",
+  "version": "0.3.0",
   "publisher": "xsoftwareabdullah1-create",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Programming Languages"],
   "main": "./extension.js",
+  "files": ["extension.js", "compiler/**", "language-configuration.json", "syntaxes/**", "README.md"],
   "contributes": {
     "languages": [{
       "id": "gret",
@@ -23,16 +24,21 @@
     "commands": [
       { "command": "gret.runFile", "title": "Gret: Run Current File" },
       { "command": "gret.compileFile", "title": "Gret: Compile Current File" },
-      { "command": "gret.runBytecode", "title": "Gret: Run Compiled Bytecode" },
-      { "command": "gret.transpileFile", "title": "Gret: Transpile Current File to JavaScript" }
+      { "command": "gret.runBytecode", "title": "Gret: Run Gret Bytecode" },
+      { "command": "gret.runNativeVm", "title": "Gret: Run Bytecode with C++ VM" }
     ],
     "configuration": {
       "title": "Gret",
       "properties": {
-        "gret.executablePath": {
+        "gret.pythonPath": {
           "type": "string",
-          "default": "gret",
-          "description": "Path to the native Gret executable built from this repository."
+          "default": "python3",
+          "description": "Path to Python 3 for the Gret compiler and interpreter."
+        },
+        "gret.vmPath": {
+          "type": "string",
+          "default": "gret-vm",
+          "description": "Path to the compiled C++ Gret virtual machine."
         }
       }
     }
