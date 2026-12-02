@@ -39,16 +39,17 @@ python compiler/gret.py compile examples/hello.grt
 
 ## 3. Configure the extension
 
+Open the Command Palette and choose **Preferences: File Icon Theme → Gret File Icons** once. Then every `.grt` file will show the Gret icon. The `.grt` extension is automatically detected as Gret source.
+
 Open Settings and search for `Gret`:
 
-- `gret.pythonPath`: set to the Python 3 executable available in the VSCodroid terminal. Usually `python3`.
 - `gret.vmPath`: set to the absolute path of the compiled VM. For a clone at the Termux home directory, the path is commonly `/data/data/com.termux/files/home/Gret/build/gret-vm`; use the actual path shown by `pwd` on your device.
 
 The C++ VM command runs the already compiled `.grbc` file. Use **Gret: Compile Current File** first, then **Gret: Run Bytecode with C++ VM**.
 
 ## Notes
 
-- The extension launches commands in the editor's integrated terminal. The configured executables must be visible to that terminal.
+- The extension launches `gret filename.grt` in the editor's integrated terminal. The installed Gret command must be visible on that terminal's PATH.
 - This integration does not bundle a Python interpreter or ARM64 VM binary inside the VSIX.
 - VSCodroid's exact VSIX installation UI and terminal environment vary by build. Verify them on the installed APK; successful desktop VS Code packaging alone does not prove device compatibility.
 - Gret's current language features remain limited to the creator-approved output and arithmetic syntax.
