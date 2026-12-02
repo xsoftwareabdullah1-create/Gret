@@ -1,5 +1,7 @@
 import importlib.util
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -58,6 +60,19 @@ class GretCompilerTests(unittest.TestCase):
         finally:
             source.unlink(missing_ok=True)
             source.with_suffix(".html").unlink(missing_ok=True)
+
+    def test_cli_shortcut_generates_html_for_button_program(self):
+        compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "p.grt"
+            source.write_text("void { button(input(click)) }", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(compiler), str(source)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(source.with_suffix(".html").is_file())
+            self.assertIn("Generated offline Gret app", result.stdout)
 
     def test_button_bytecode_round_trip(self):
         program = [gret.ButtonClick()]
