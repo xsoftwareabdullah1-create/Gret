@@ -23,7 +23,12 @@ jobs:
           ./target/release/gret compile examples/hello.grt -o hello.grbc
           ./target/release/gret exec hello.grbc > bytecode.out
           test "$(cat bytecode.out)" = "hii"
-      - name: Verify JavaScript transpiler\n        run: |\n          ./target/release/gret transpile examples/hello.grt -o hello.js\n          node hello.js > javascript.out\n          test "$(cat javascript.out)" = "hii"\n      - name: Package VS Code extension
+      - name: Verify JavaScript transpiler
+        run: |
+          ./target/release/gret transpile examples/hello.grt -o hello.js
+          node hello.js > javascript.out
+          test "$(cat javascript.out)" = "hii"
+      - name: Package VS Code extension
         run: |
           npm install --global @vscode/vsce
           vsce package --out gret-language.vsix
