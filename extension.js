@@ -1,8 +1,12 @@
 const vscode = require("vscode");
 const path = require("path");
 
-function getExecutable() {
-  return vscode.workspace.getConfiguration("gret").get("executablePath", "gret").trim() || "gret";
+function getPython() {
+  return vscode.workspace.getConfiguration("gret").get("pythonPath", "python3").trim() || "python3";
+}
+
+function getVm() {
+  return vscode.workspace.getConfiguration("gret").get("vmPath", "gret-vm").trim() || "gret-vm";
 }
 
 function activeFile() {
@@ -23,32 +27,30 @@ function quote(value) {
   return "'" + String(value).replace(/'/g, "'\\''") + "'";
 }
 
-function runGret(args, title, cwd) {
+function runCommand(command, args, title, cwd) {
   const terminal = vscode.window.createTerminal({ name: title, cwd });
   terminal.show();
-  terminal.sendText([quote(getExecutable()), ...args.map(quote)].join(" "));
+  terminal.sendText([quote(command), ...args.map(quote)].join(" "));
 }
 
 function activate(context) {
+  const compiler = path.join(context.extensionPath, "compiler", "gret.py");
   context.subscriptions.push(
     vscode.commands.registerCommand("gret.runFile", () => {
       const file = activeFile();
-      if (file) runGret(["run", file], "Gret Run", path.dirname(file));
+      if (file) runCommand(getPython(), [compiler, "run", file], "Gret Interpreter", path.dirname(file));
     }),
     vscode.commands.registerCommand("gret.compileFile", () => {
       const file = activeFile();
-      if (file) runGret(["compile", file], "Gret Compile", path.dirname(file));
-    }),
-    vscode.commands.registerCommand("gret.transpileFile", () => {
-      const file = activeFile();
-      if (file) runGret(["transpile", file], "Gret JavaScript Transpile", path.dirname(file));
+      if (file) runCommand(getPython(), [compiler, "compile", file], "Gret Compiler", path.dirname(file));
     }),
     vscode.commands.registerCommand("gret.runBytecode", () => {
       const file = activeFile();
-      if (file) {
-        const bytecode = file.replace(/\.grt$/, ".grbc");
-        runGret(["exec", bytecode], "Gret Bytecode", path.dirname(file));
-      }
+      if (file) runCommand(getPython(), [compiler, "exec", file.replace(/\\.grt$/, ".grbc")], "Gret Bytecode Interpreter", path.dirname(file));
+    }),
+    vscode.commands.registerCommand("gret.runNativeVm", () => {
+      const file = activeFile();
+      if (file) runCommand(getVm(), [file.replace(/\\.grt$/, ".grbc")], "Gret C++ VM", path.dirname(file));
     })
   );
 }
