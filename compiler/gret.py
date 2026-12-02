@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import html
 import operator
 import re
 import struct
@@ -22,6 +23,11 @@ class Output:
 @dataclass(frozen=True)
 class Calculate:
     expression: str
+
+
+@dataclass(frozen=True)
+class ButtonClick:
+    label: str = "Click"
 
 
 def calculate(expression: str) -> int | float:
@@ -61,7 +67,7 @@ def calculate(expression: str) -> int | float:
     return visit(tree)
 
 
-def parse(source: str) -> list[Output | Calculate]:
+def parse(source: str) -> list[Output | Calculate | ButtonClick]:
     tokens: list[tuple[str, str]] = []
     i = 0
     while i < len(source):
@@ -112,33 +118,46 @@ def parse(source: str) -> list[Output | Calculate]:
     if take("IDENT", "'void'") != "void":
         raise ValueError("program must start with 'void'")
     take("{", "'{'")
-    program: list[Output | Calculate] = []
+    program: list[Output | Calculate | ButtonClick] = []
     while pos < len(tokens) and tokens[pos][0] != "}":
         command = take("IDENT", "Gret command")
-        if command != "gret.use":
-            raise ValueError(f"unknown command {command!r}; only creator-approved gret.use is defined")
-        take("(", "'('")
-        value = take("STRING", "quoted string")
-        take(")", "')'")
+        if command == "button":
+            take("(", "'('")
+            if take("IDENT", "'input'") != "input":
+                raise ValueError("button expects input(click)")
+            take("(", "'('")
+            if take("IDENT", "'click'") != "click":
+                raise ValueError("button currently supports input(click)")
+            take(")", "')'")
+            take(")", "')'")
+            program.append(ButtonClick())
+        elif command == "gret.use":
+            take("(", "'('")
+            value = take("STRING", "quoted string")
+            take(")", "')'")
+            if pos < len(tokens) and tokens[pos][0] == ";":
+                pos += 1
+            if len(value) >= 2 and value[0] == "'" and value[-1] == "'":
+                expression = value[1:-1]
+                calculate(expression)
+                program.append(Calculate(expression))
+            else:
+                program.append(Output(value))
+        else:
+            raise ValueError(f"unknown command {command!r}; supported commands: gret.use and button(input(click))")
         if pos < len(tokens) and tokens[pos][0] == ";":
             pos += 1
-        if len(value) >= 2 and value[0] == "'" and value[-1] == "'":
-            expression = value[1:-1]
-            calculate(expression)  # Validate during parsing/compilation.
-            program.append(Calculate(expression))
-        else:
-            program.append(Output(value))
     take("}", "'}'")
     if pos != len(tokens):
         raise ValueError("unexpected content after void block")
     return program
 
 
-def encode(program: list[Output | Calculate]) -> bytes:
+def encode(program: list[Output | Calculate | ButtonClick]) -> bytes:
     data = bytearray(MAGIC)
     for instruction in program:
-        opcode = 2 if isinstance(instruction, Calculate) else 1
-        raw = (instruction.expression if opcode == 2 else instruction.value).encode("utf-8")
+        opcode = 3 if isinstance(instruction, ButtonClick) else (2 if isinstance(instruction, Calculate) else 1)
+        raw = (instruction.expression if opcode == 2 else (instruction.value if opcode == 1 else instruction.label)).encode("utf-8")
         if len(raw) > 0xFFFFFFFF:
             raise ValueError("instruction too large for Gret bytecode")
         data.append(opcode)
@@ -148,11 +167,11 @@ def encode(program: list[Output | Calculate]) -> bytes:
     return bytes(data)
 
 
-def decode(data: bytes) -> list[Output | Calculate]:
+def decode(data: bytes) -> list[Output | Calculate | ButtonClick]:
     if not data.startswith(MAGIC):
         raise ValueError("invalid Gret bytecode header")
     pos = len(MAGIC)
-    result: list[Output | Calculate] = []
+    result: list[Output | Calculate | ButtonClick] = []
     while True:
         if pos >= len(data):
             raise ValueError("truncated Gret bytecode")
@@ -162,7 +181,7 @@ def decode(data: bytes) -> list[Output | Calculate]:
             if pos != len(data):
                 raise ValueError("trailing data after Gret bytecode end")
             return result
-        if opcode not in (1, 2):
+        if opcode not in (1, 2, 3):
             raise ValueError(f"unknown Gret bytecode opcode: {opcode}")
         if pos + 4 > len(data):
             raise ValueError("truncated instruction length")
@@ -175,22 +194,68 @@ def decode(data: bytes) -> list[Output | Calculate]:
         except UnicodeDecodeError as exc:
             raise ValueError("invalid UTF-8 in bytecode") from exc
         pos += length
-        instruction = Output(value) if opcode == 1 else Calculate(value)
+        instruction = Output(value) if opcode == 1 else (Calculate(value) if opcode == 2 else ButtonClick(value))
         if opcode == 2:
             calculate(value)
+        if opcode == 3 and value != "Click":
+            raise ValueError("invalid Gret button bytecode label")
         result.append(instruction)
 
 
-def execute(program: list[Output | Calculate]) -> None:
+def execute(program: list[Output | Calculate | ButtonClick]) -> None:
     for instruction in program:
+        if isinstance(instruction, ButtonClick):
+            raise ValueError("button(input(click)) requires the Gret web target; run the .grt source file")
         value = instruction.value if isinstance(instruction, Output) else calculate(instruction.expression)
         print(value)
+
+
+def render_html(program: list[Output | Calculate | ButtonClick], title: str) -> str:
+    """Render a self-contained offline HTML page without a JavaScript runtime."""
+    parts: list[str] = []
+    for instruction in program:
+        if isinstance(instruction, Output):
+            parts.append(f"<p>{html.escape(instruction.value)}</p>")
+        elif isinstance(instruction, Calculate):
+            parts.append(f"<p>{html.escape(str(calculate(instruction.expression)))}</p>")
+        else:
+            parts.append(
+                '<form action="#gret-clicked"><button type="submit">Click</button></form>'
+                '<p id="gret-clicked" class="clicked">Button clicked</p>'
+            )
+    safe_title = html.escape(title)
+    body = "\\n".join(parts)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{safe_title}</title>
+<style>
+:root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
+body {{ margin: 0; padding: 2rem; }}
+button {{ padding: .8rem 1.4rem; border: 0; border-radius: .7rem; font: inherit; cursor: pointer; }}
+.clicked {{ display: none; }}
+.clicked:target {{ display: block; }}
+</style>
+</head>
+<body>
+{body}
+</body>
+</html>
+"""
+
+
+def build_web(source_path: Path, program: list[Output | Calculate | ButtonClick]) -> Path:
+    output = source_path.with_suffix(".html")
+    output.write_text(render_html(program, source_path.stem), encoding="utf-8")
+    return output
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="gret", description="Gret compiler and interpreter")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("run", "compile", "exec"):
+    for name in ("run", "compile", "exec", "web"):
         cmd = sub.add_parser(name)
         cmd.add_argument("file")
         if name == "compile":
@@ -202,10 +267,19 @@ def main() -> int:
     args = parser.parse_args(argv)
     path = Path(args.file)
     try:
-        if args.command in ("run", "compile") and path.suffix != ".grt":
+        if args.command in ("run", "compile", "web") and path.suffix != ".grt":
             raise ValueError("Gret source files must use the .grt extension")
         if args.command == "run":
-            execute(parse(path.read_text(encoding="utf-8")))
+            program = parse(path.read_text(encoding="utf-8"))
+            if any(isinstance(item, ButtonClick) for item in program):
+                output = build_web(path, program)
+                print(f"Generated offline Gret app: {output}")
+                print("Open this HTML file in your browser; it works offline.")
+            else:
+                execute(program)
+        elif args.command == "web":
+            output = build_web(path, parse(path.read_text(encoding="utf-8")))
+            print(f"Generated offline Gret app: {output}")
         elif args.command == "compile":
             output = Path(args.output) if args.output else path.with_suffix(".grbc")
             output.write_bytes(encode(parse(path.read_text(encoding="utf-8"))))
