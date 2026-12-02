@@ -9,25 +9,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Run Gret tests
-        run: cargo test --all-targets
-      - name: Build Gret release executable
-        run: cargo build --release
-      - name: Verify interpreter
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Python compiler and interpreter
         run: |
-          ./target/release/gret run examples/hello.grt > interpreter.out
+          python -m unittest discover -s tests -v
+          python compiler/gret.py run examples/hello.grt > interpreter.out
           test "$(cat interpreter.out)" = "hii"
-      - name: Verify compiler and bytecode VM
+      - name: Test Gret bytecode interpreter
         run: |
-          ./target/release/gret compile examples/hello.grt -o hello.grbc
-          ./target/release/gret exec hello.grbc > bytecode.out
+          python compiler/gret.py compile examples/hello.grt -o hello.grbc
+          python compiler/gret.py exec hello.grbc > bytecode.out
           test "$(cat bytecode.out)" = "hii"
-      - name: Verify JavaScript transpiler
+      - name: Build and test native C++ VM
         run: |
-          ./target/release/gret transpile examples/hello.grt -o hello.js
-          node hello.js > javascript.out
-          test "$(cat javascript.out)" = "hii"
+          cmake -S . -B build
+          cmake --build build --config Release
+          ./build/gret-vm hello.grbc > native.out
+          test "$(cat native.out)" = "hii"
       - name: Package VS Code extension
         run: |
           npm install --global @vscode/vsce
