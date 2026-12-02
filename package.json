@@ -23,7 +23,8 @@
     "commands": [
       { "command": "gret.runFile", "title": "Gret: Run Current File" },
       { "command": "gret.compileFile", "title": "Gret: Compile Current File" },
-      { "command": "gret.runBytecode", "title": "Gret: Run Compiled Bytecode" },\n      { "command": "gret.transpileFile", "title": "Gret: Transpile Current File to JavaScript" }
+      { "command": "gret.runBytecode", "title": "Gret: Run Compiled Bytecode" },
+      { "command": "gret.transpileFile", "title": "Gret: Transpile Current File to JavaScript" }
     ],
     "configuration": {
       "title": "Gret",
