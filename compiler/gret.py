@@ -195,7 +195,11 @@ def main() -> int:
         cmd.add_argument("file")
         if name == "compile":
             cmd.add_argument("-o", "--output")
-    args = parser.parse_args()
+    argv = sys.argv[1:]
+    # Convenience form: `gret program.grt` means `gret run program.grt`.
+    if argv and argv[0] not in {"run", "compile", "exec", "-h", "--help"} and not argv[0].startswith("-"):
+        argv.insert(0, "run")
+    args = parser.parse_args(argv)
     path = Path(args.file)
     try:
         if args.command in ("run", "compile") and path.suffix != ".grt":
