@@ -21,7 +21,7 @@ fi
 mkdir -p "$BIN_DIR"
 WRAPPER="$BIN_DIR/gret"
 {
-  printf '%s\n' '#!/data/data/com.termux/files/usr/bin/sh'
+  printf '%s\n' '#/system/bin/sh'
   printf 'GRET_ROOT=%s\n' "'$REPO_ROOT'"
   printf 'PYTHON_BIN=%s\n' "'$PYTHON_BIN'"
   cat <<'EOF'
