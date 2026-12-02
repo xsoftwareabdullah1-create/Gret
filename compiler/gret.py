@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Gret's independent Python bootstrap compiler and interpreter.
-
-The grammar intentionally implements only syntax approved by Gret's creator.
-Bytecode format is shared with runtime/vm.cpp.
-"""
+"""Gret's independent Python bootstrap compiler and interpreter."""
 from __future__ import annotations
 
 import argparse
+import ast
+import operator
 import struct
 import sys
 from dataclasses import dataclass
@@ -20,8 +18,46 @@ class Output:
     value: str
 
 
-def parse(source: str) -> list[Output]:
-    # A small tokenizer keeps strings, braces and identifiers unambiguous.
+@dataclass(frozen=True)
+class Calculate:
+    expression: str
+
+
+def calculate(expression: str) -> int | float:
+    """Evaluate only numeric literals and the approved arithmetic operators."""
+    try:
+        tree = ast.parse(expression, mode="eval")
+    except SyntaxError as exc:
+        raise ValueError(f"invalid calculation: {expression!r}") from exc
+
+    binary = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.Mod: operator.mod,
+    }
+    unary = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+    def visit(node):
+        if isinstance(node, ast.Expression):
+            return visit(node.body)
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in binary:
+            left, right = visit(node.left), visit(node.right)
+            try:
+                return binary[type(node.op)](left, right)
+            except ZeroDivisionError as exc:
+                raise ValueError("division or modulo by zero") from exc
+        if isinstance(node, ast.UnaryOp) and type(node.op) in unary:
+            return unary[type(node.op)](visit(node.operand))
+        raise ValueError("calculations allow only numbers, +, -, *, /, %, and parentheses")
+
+    return visit(tree)
+
+
+def parse(source: str) -> list[Output | Calculate]:
     tokens: list[tuple[str, str]] = []
     i = 0
     while i < len(source):
@@ -52,7 +88,7 @@ def parse(source: str) -> list[Output]:
             tokens.append(("STRING", "".join(value)))
         elif ch.isascii() and (ch.isalpha() or ch == "_"):
             start = i
-            while i < len(source) and (source[i].isascii() and (source[i].isalnum() or source[i] in "_.") ):
+            while i < len(source) and source[i].isascii() and (source[i].isalnum() or source[i] in "_."):
                 i += 1
             tokens.append(("IDENT", source[start:i]))
         else:
@@ -69,11 +105,10 @@ def parse(source: str) -> list[Output]:
         pos += 1
         return value
 
-    take("IDENT", "'void'")
-    if tokens[0][1] != "void":
+    if take("IDENT", "'void'") != "void":
         raise ValueError("program must start with 'void'")
     take("{", "'{'")
-    program: list[Output] = []
+    program: list[Output | Calculate] = []
     while pos < len(tokens) and tokens[pos][0] != "}":
         command = take("IDENT", "Gret command")
         if command != "gret.use":
@@ -83,31 +118,37 @@ def parse(source: str) -> list[Output]:
         take(")", "')'")
         if pos < len(tokens) and tokens[pos][0] == ";":
             pos += 1
-        program.append(Output(value))
+        if len(value) >= 2 and value[0] == "'" and value[-1] == "'":
+            expression = value[1:-1]
+            calculate(expression)  # Validate during parsing/compilation.
+            program.append(Calculate(expression))
+        else:
+            program.append(Output(value))
     take("}", "'}'")
     if pos != len(tokens):
         raise ValueError("unexpected content after void block")
     return program
 
 
-def encode(program: list[Output]) -> bytes:
+def encode(program: list[Output | Calculate]) -> bytes:
     data = bytearray(MAGIC)
     for instruction in program:
-        raw = instruction.value.encode("utf-8")
+        opcode = 2 if isinstance(instruction, Calculate) else 1
+        raw = (instruction.expression if opcode == 2 else instruction.value).encode("utf-8")
         if len(raw) > 0xFFFFFFFF:
-            raise ValueError("string too large for Gret bytecode")
-        data.append(1)
+            raise ValueError("instruction too large for Gret bytecode")
+        data.append(opcode)
         data.extend(struct.pack("<I", len(raw)))
         data.extend(raw)
     data.append(0)
     return bytes(data)
 
 
-def decode(data: bytes) -> list[Output]:
+def decode(data: bytes) -> list[Output | Calculate]:
     if not data.startswith(MAGIC):
         raise ValueError("invalid Gret bytecode header")
     pos = len(MAGIC)
-    result: list[Output] = []
+    result: list[Output | Calculate] = []
     while True:
         if pos >= len(data):
             raise ValueError("truncated Gret bytecode")
@@ -117,20 +158,29 @@ def decode(data: bytes) -> list[Output]:
             if pos != len(data):
                 raise ValueError("trailing data after Gret bytecode end")
             return result
-        if opcode != 1:
+        if opcode not in (1, 2):
             raise ValueError(f"unknown Gret bytecode opcode: {opcode}")
         if pos + 4 > len(data):
-            raise ValueError("truncated string length")
+            raise ValueError("truncated instruction length")
         length = struct.unpack_from("<I", data, pos)[0]
         pos += 4
         if pos + length > len(data):
-            raise ValueError("truncated string data")
+            raise ValueError("truncated instruction data")
         try:
             value = data[pos:pos + length].decode("utf-8")
         except UnicodeDecodeError as exc:
             raise ValueError("invalid UTF-8 in bytecode") from exc
         pos += length
-        result.append(Output(value))
+        instruction = Output(value) if opcode == 1 else Calculate(value)
+        if opcode == 2:
+            calculate(value)
+        result.append(instruction)
+
+
+def execute(program: list[Output | Calculate]) -> None:
+    for instruction in program:
+        value = instruction.value if isinstance(instruction, Output) else calculate(instruction.expression)
+        print(value)
 
 
 def main() -> int:
@@ -147,16 +197,14 @@ def main() -> int:
         if args.command in ("run", "compile") and path.suffix != ".grt":
             raise ValueError("Gret source files must use the .grt extension")
         if args.command == "run":
-            for instruction in parse(path.read_text(encoding="utf-8")):
-                print(instruction.value)
+            execute(parse(path.read_text(encoding="utf-8")))
         elif args.command == "compile":
             output = Path(args.output) if args.output else path.with_suffix(".grbc")
             output.write_bytes(encode(parse(path.read_text(encoding="utf-8"))))
             print(f"Compiled Gret bytecode: {output}")
         else:
-            for instruction in decode(path.read_bytes()):
-                print(instruction.value)
-    except (OSError, ValueError) as exc:
+            execute(decode(path.read_bytes()))
+    except (OSError, ValueError, OverflowError) as exc:
         print(f"Gret error: {exc}", file=sys.stderr)
         return 1
     return 0
