@@ -1,8 +1,8 @@
 (* Gret grammar: only creator-approved source syntax is included. *)
 program      = "void", "{", { statement }, "}" ;
-statement    = "gret.use", "(", string, ")", [ ";" ] ;
+statement    = ( "gret.use", "(", string, ")" | "button", "(", "input", "(", "click", ")", ")" ), [ ";" ] ;
 string       = '"', { character | escape }, '"' ;
-escape       = "\\", ("n" | "r" | "t" | '"' | "\\") ;
+escape       = "\\", ("n" | "r" | "t" | '"' | "\\" ) ;
 
 (* A gret.use string wrapped in single quotes is interpreted as arithmetic. *)
 calculation  = "'", expression, "'" ;
@@ -11,3 +11,5 @@ term         = unary, { ("*" | "/" | "%"), unary } ;
 unary        = [ "+" | "-" ], primary ;
 primary      = number | "(", expression, ")" ;
 number       = digit, { digit }, [ ".", digit, { digit } ] ;
+
+(* button(input(click)) creates a clickable button in the offline HTML target. *)
