@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 import operator
+import re
 import struct
 import sys
 from dataclasses import dataclass
@@ -43,6 +44,9 @@ def calculate(expression: str) -> int | float:
         if isinstance(node, ast.Expression):
             return visit(node.body)
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            literal = ast.get_source_segment(expression, node)
+            if not literal or not re.fullmatch(r"\\d+(?:\\.\\d+)?", literal):
+                raise ValueError("use ordinary decimal numeric literals")
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in binary:
             left, right = visit(node.left), visit(node.right)
