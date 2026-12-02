@@ -1,0 +1,53 @@
+# Using Gret in VSCodroid (Android)
+
+## 1. Install the Gret extension
+
+1. Download the `gret-language-0.3.1.vsix` artifact from the latest successful Gret CI run.
+2. Open VSCodroid.
+3. Open Extensions and choose the install-from-VSIX option, if present in your installed VSCodroid build.
+4. Select the downloaded VSIX and reload the editor.
+
+The extension registers the `.grt` language, syntax highlighting, and these commands:
+
+- Gret: Run Current File
+- Gret: Compile Current File
+- Gret: Run Gret Bytecode
+- Gret: Run Bytecode with C++ VM
+
+## 2. Prepare the Android terminal
+
+In the VSCodroid integrated terminal (or the Termux environment used by VSCodroid), install the toolchain:
+
+```sh
+pkg update
+pkg install git python cmake clang
+git clone https://github.com/xsoftwareabdullah1-create/Gret.git
+cd Gret
+python -m unittest discover -s tests -v
+cmake -S . -B build
+cmake --build build
+```
+
+Run the example manually once:
+
+```sh
+python compiler/gret.py run examples/hello.grt
+python compiler/gret.py compile examples/hello.grt
+./build/gret-vm examples/hello.grbc
+```
+
+## 3. Configure the extension
+
+Open Settings and search for `Gret`:
+
+- `gret.pythonPath`: set to the Python 3 executable available in the VSCodroid terminal. Usually `python3`.
+- `gret.vmPath`: set to the absolute path of the compiled VM. For a clone at the Termux home directory, the path is commonly `/data/data/com.termux/files/home/Gret/build/gret-vm`; use the actual path shown by `pwd` on your device.
+
+The C++ VM command runs the already compiled `.grbc` file. Use **Gret: Compile Current File** first, then **Gret: Run Bytecode with C++ VM**.
+
+## Notes
+
+- The extension launches commands in the editor's integrated terminal. The configured executables must be visible to that terminal.
+- This integration does not bundle a Python interpreter or ARM64 VM binary inside the VSIX.
+- VSCodroid's exact VSIX installation UI and terminal environment vary by build. Verify them on the installed APK; successful desktop VS Code packaging alone does not prove device compatibility.
+- Gret's current language features remain limited to the creator-approved output and arithmetic syntax.
