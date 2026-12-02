@@ -20,77 +20,65 @@ Only syntax explicitly approved by Gret's creator is implemented. Unknown comman
 
 ## Independent toolchain
 
-The bootstrap compiler and interpreter are implemented in **Rust** using only the Rust standard library. Gret does not invoke Python, C++, GCC, or Clang to run or compile programs.
+The active bootstrap toolchain is **Python + C++**, with no JavaScript dependency:
 
-- Gret interpreter: parses and executes `.grt` source
-- Gret compiler: compiles `.grt` into Gret bytecode (`.grbc`)
-- Gret VM: executes the compiled bytecode\n- JavaScript transpiler: converts the same parsed Gret program into JavaScript (`.js`)\n- Both backends share the same lexer, parser, and approved language syntax
-- Lexer, parser, bytecode validation, and tests
+- **Python compiler/frontend:** tokenizes and parses Gret source, then emits Gret bytecode.
+- **Python interpreter:** directly executes approved Gret source.
+- **Python bytecode interpreter:** executes compiled `.grbc` files.
+- **C++17 virtual machine:** independently executes the same `.grbc` bytecode.
+- **Shared bytecode format:** `GRETBC01` header, output opcode, UTF-8 payload, end marker.
 
-This is the bootstrap stage. The long-term goal is a self-hosted compiler written in Gret after its creator defines enough language features to express one.
+The C++ VM is a native executable. It does not invoke Node.js or a JavaScript runtime. The compiler and interpreters currently support only the creator-approved example above; this is an early bootstrap, not yet a full general-purpose language.
 
-## Build on PC
+## Build and test on PC
 
-Install Rust/Cargo, then run:
+Requirements: Python 3.10+, a C++17 compiler, and CMake.
 
 ```sh
-cargo test
-cargo build --release
+python3 -m unittest discover -s tests -v
+python3 compiler/gret.py run examples/hello.grt
+python3 compiler/gret.py compile examples/hello.grt
+cmake -S . -B build
+cmake --build build --config Release
+./build/gret-vm examples/hello.grbc
 ```
 
-Executable: `target/release/gret` (Windows: `target/release/gret.exe`).
+On Windows, the VM executable is typically `build/Release/gret-vm.exe`; on Linux/macOS it is `build/gret-vm`.
 
-## Build on Android / Termux
+## Android / Termux
 
 ```sh
 pkg update
-pkg install git rust
+pkg install git python cmake clang
 git clone https://github.com/xsoftwareabdullah1-create/Gret.git
 cd Gret
-cargo test
-cargo build --release
+python -m unittest discover -s tests -v
+python compiler/gret.py run examples/hello.grt
+python compiler/gret.py compile examples/hello.grt
+cmake -S . -B build
+cmake --build build
+./build/gret-vm examples/hello.grbc
 ```
 
-The Termux executable will be at `target/release/gret`. This Gret toolchain does not require Python or a C++ compiler.
+## VS Code
 
-## Run and compile
-
-Run source with the Gret interpreter:
-
-```sh
-./target/release/gret run examples/hello.grt
-```
-
-Compile to Gret bytecode and execute it with the Gret VM:
-
-```sh
-./target/release/gret compile examples/hello.grt
-./target/release/gret exec examples/hello.grbc
-```
-
-## VS Code extension
-
-This repository includes syntax highlighting and these editor commands:
-
+The extension provides:
 - Gret: Run Current File
 - Gret: Compile Current File
-- Gret: Run Compiled Bytecode\n- Gret: Transpile Current File to JavaScript
+- Gret: Run Gret Bytecode
+- Gret: Run Bytecode with C++ VM
 
-Build the Gret executable and make it available on PATH, or set `gret.executablePath` to its absolute path in editor settings.
-
-To package and install the extension:
+Set `gret.pythonPath` if Python is not named `python3`, and `gret.vmPath` to the C++ VM executable. Package with:
 
 ```sh
 npm install --global @vscode/vsce
 vsce package
 ```
 
-Then install the generated `.vsix` file in VS Code.
-
 ## VSCodroid
 
-The same VS Code extension can be used only if the particular VSCodroid build supports VS Code extensions/VSIX and the required extension APIs. This has not yet been tested on VSCodroid. The Gret native executable must also be built for the Android device and its path configured in `gret.executablePath`.
+VSCodroid compatibility is not yet verified. It needs VSIX extension support, Python 3, and a C++ VM executable built for the Android device.
 
 ## Language design rule
 
-Gret's creator decides every language command and syntax. Do not add new language constructs without the creator's approval.
+Gret's creator decides every language command and syntax. Do not add new language constructs without the creator defining their syntax and semantics.
