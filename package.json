@@ -1,8 +1,8 @@
 {
   "name": "gret-language",
   "displayName": "Gret Language",
-  "description": "Syntax highlighting and run/compile commands for .grt files.",
-  "version": "0.1.0",
+  "description": "Language support and native Gret compiler/interpreter commands for .grt files.",
+  "version": "0.2.0",
   "publisher": "xsoftwareabdullah1-create",
   "license": "MIT",
   "engines": { "vscode": "^1.80.0" },
@@ -22,25 +22,16 @@
     }],
     "commands": [
       { "command": "gret.runFile", "title": "Gret: Run Current File" },
-      { "command": "gret.compileFile", "title": "Gret: Compile Current File" }
+      { "command": "gret.compileFile", "title": "Gret: Compile Current File" },
+      { "command": "gret.runBytecode", "title": "Gret: Run Compiled Bytecode" }
     ],
     "configuration": {
       "title": "Gret",
       "properties": {
-        "gret.pythonPath": {
+        "gret.executablePath": {
           "type": "string",
-          "default": "python3",
-          "description": "Python executable used to run the Gret toolchain."
-        },
-        "gret.compilerPath": {
-          "type": "string",
-          "default": "g++",
-          "description": "C++ compiler used by the Gret native compiler."
-        },
-        "gret.toolchainPath": {
-          "type": "string",
-          "default": "",
-          "description": "Optional absolute path to gret.py. If empty, the extension looks in the opened workspace root."
+          "default": "gret",
+          "description": "Path to the native Gret executable built from this repository."
         }
       }
     }
