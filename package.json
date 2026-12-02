@@ -8,25 +8,52 @@
   "engines": {
     "vscode": "^1.80.0"
   },
-  "categories": ["Programming Languages"],
+  "categories": [
+    "Programming Languages"
+  ],
   "main": "./extension.js",
   "contributes": {
-    "languages": [{
-      "id": "gret",
-      "aliases": ["Gret", "gret"],
-      "extensions": [".grt"],
-      "configuration": "./language-configuration.json"
-    }],
-    "grammars": [{
-      "language": "gret",
-      "scopeName": "source.gret",
-      "path": "./syntaxes/gret.tmLanguage.json"
-    }],
+    "languages": [
+      {
+        "id": "gret",
+        "aliases": [
+          "Gret",
+          "gret"
+        ],
+        "extensions": [
+          ".grt"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "icons/gret-file.svg",
+          "dark": "icons/gret-file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gret",
+        "scopeName": "source.gret",
+        "path": "./syntaxes/gret.tmLanguage.json"
+      }
+    ],
     "commands": [
-      {"command": "gret.runFile", "title": "Gret: Run Current File"},
-      {"command": "gret.compileFile", "title": "Gret: Compile Current File"},
-      {"command": "gret.runBytecode", "title": "Gret: Run Gret Bytecode"},
-      {"command": "gret.runNativeVm", "title": "Gret: Run Bytecode with C++ VM"}
+      {
+        "command": "gret.runFile",
+        "title": "Gret: Run Current File"
+      },
+      {
+        "command": "gret.compileFile",
+        "title": "Gret: Compile Current File"
+      },
+      {
+        "command": "gret.runBytecode",
+        "title": "Gret: Run Gret Bytecode"
+      },
+      {
+        "command": "gret.runNativeVm",
+        "title": "Gret: Run Bytecode with C++ VM"
+      }
     ],
     "configuration": {
       "title": "Gret",
@@ -42,7 +69,14 @@
           "description": "Compiled Gret C++ VM executable; set an absolute path if it is not on PATH."
         }
       }
-    }
+    },
+    "iconThemes": [
+      {
+        "id": "gret-file-icons",
+        "label": "Gret File Icons",
+        "path": "icons/gret-icon-theme.json"
+      }
+    ]
   },
   "repository": {
     "type": "git",
