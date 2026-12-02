@@ -39,7 +39,11 @@ function activate(context) {
       const file = activeFile();
       if (file) runGret(["compile", file], "Gret Compile", path.dirname(file));
     }),
-    vscode.commands.registerCommand("gret.transpileFile", () => {\n      const file = activeFile();\n      if (file) runGret(["transpile", file], "Gret JavaScript Transpile", path.dirname(file));\n    }),\n    vscode.commands.registerCommand("gret.runBytecode", () => {
+    vscode.commands.registerCommand("gret.transpileFile", () => {
+      const file = activeFile();
+      if (file) runGret(["transpile", file], "Gret JavaScript Transpile", path.dirname(file));
+    }),
+    vscode.commands.registerCommand("gret.runBytecode", () => {
       const file = activeFile();
       if (file) {
         const bytecode = file.replace(/\.grt$/, ".grbc");
