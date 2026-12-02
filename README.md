@@ -2,7 +2,9 @@
 
 Gret is an independent programming language. Source files use **.grt**.
 
-## First creator-defined program
+## Creator-defined examples
+
+Text output:
 
 ```gret
 void {
@@ -10,47 +12,32 @@ void {
 }
 ```
 
-Expected output:
+Calculation:
 
-```text
-hii
+```gret
+void {
+    gret.use("'22+3'")
+}
 ```
 
-Only syntax explicitly approved by Gret's creator is implemented. Unknown commands are rejected; no new Gret commands are invented.
+The calculation prints `25`. Gret supports `+`, `-`, `*`, `/`, and `%` with normal arithmetic precedence. Parentheses and unary signs are supported. Division produces a floating-point result. Calculation expressions are restricted to numeric literals and arithmetic; they cannot execute Python, call functions, or access variables.
+
+A normal string such as `gret.use("hii")` remains text output. The single-quoted expression inside the Gret string selects calculation.
 
 ## Independent toolchain
 
 The active bootstrap toolchain is **Python + C++**, with no JavaScript dependency:
 
-- **Python compiler/frontend:** tokenizes and parses Gret source, then emits Gret bytecode.
-- **Python interpreter:** directly executes approved Gret source.
-- **Python bytecode interpreter:** executes compiled `.grbc` files.
-- **C++17 virtual machine:** independently executes the same `.grbc` bytecode.
-- **Shared bytecode format:** `GRETBC01` header, output opcode, UTF-8 payload, end marker.
+- Python frontend, source interpreter, and bytecode compiler.
+- Python bytecode interpreter.
+- Standalone C++17 VM executing the same bytecode.
+- Bytecode opcode 1 prints text; opcode 2 evaluates an arithmetic expression.
 
-The C++ VM is a native executable. It does not invoke Node.js or a JavaScript runtime. The compiler and interpreters currently support only the creator-approved example above; this is an early bootstrap, not yet a full general-purpose language.
+This is a working early bootstrap, not yet a full general-purpose language. Only creator-approved Gret commands and syntax are implemented.
 
 ## Repository layout
 
-| Directory | Responsibility | Status |
-|---|---|---|
-| `compiler/` | Python lexer, parser, compiler and interpreters | Active |
-| `runtime/` | C++17 native bytecode VM | Active |
-| `tests/` | Automated compiler and bytecode tests | Active |
-| `examples/` | Gret source examples | Active |
-| `Grammar/` | Gret grammar reference | Active, minimal |
-| `Include/` | Public runtime headers and embedding API | Reserved |
-| `Objects/` | Built-in values and object model | Reserved |
-| `Modules/` | Native modules and extension interface | Reserved |
-| `Lib/` | Gret standard library | Reserved |
-| `Programs/` | Toolchain command-line programs | Reserved |
-| `Tools/` | Developer and release tools | Reserved |
-| `Platforms/` | Platform-specific support | Reserved |
-| `PC/` | Windows-specific build support | Reserved |
-| `InternalDocs/` | Internal architecture documentation | Active |
-| `docs/` | User-facing technical documentation | Active |
-
-Reserved directories define future architectural boundaries; they are not claims that those subsystems are already implemented. See [InternalDocs/structure.md](InternalDocs/structure.md).
+`compiler/` contains the Python frontend and interpreters; `runtime/` contains the C++ VM; `Grammar/` documents the approved grammar; `tests/` contains tests. `Include/`, `Objects/`, `Modules/`, `Lib/`, `Programs/`, `Tools/`, `Platforms/`, and `PC/` are reserved architectural areas, not yet implemented subsystems. See [InternalDocs/structure.md](InternalDocs/structure.md).
 
 ## Build and test on PC
 
@@ -65,8 +52,6 @@ cmake --build build --config Release
 ./build/gret-vm examples/hello.grbc
 ```
 
-On Windows, the VM executable is typically `build/Release/gret-vm.exe`; on Linux/macOS it is `build/gret-vm`.
-
 ## Android / Termux
 
 ```sh
@@ -76,7 +61,6 @@ git clone https://github.com/xsoftwareabdullah1-create/Gret.git
 cd Gret
 python -m unittest discover -s tests -v
 python compiler/gret.py run examples/hello.grt
-python compiler/gret.py compile examples/hello.grt
 cmake -S . -B build
 cmake --build build
 ./build/gret-vm examples/hello.grbc
@@ -84,22 +68,7 @@ cmake --build build
 
 ## VS Code
 
-The extension provides:
-- Gret: Run Current File
-- Gret: Compile Current File
-- Gret: Run Gret Bytecode
-- Gret: Run Bytecode with C++ VM
-
-Set `gret.pythonPath` if Python is not named `python3`, and `gret.vmPath` to the C++ VM executable. Package with:
-
-```sh
-npm install --global @vscode/vsce
-vsce package
-```
-
-## VSCodroid
-
-VSCodroid compatibility is not yet verified. It needs VSIX extension support, Python 3, and a C++ VM executable built for the Android device.
+The extension provides run, compile, bytecode execution, and native VM commands. Configure `gret.pythonPath` and `gret.vmPath` if required. VSCodroid compatibility has not yet been verified.
 
 ## Language design rule
 
