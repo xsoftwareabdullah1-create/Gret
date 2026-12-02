@@ -1,5 +1,13 @@
-(* Gret grammar: only creator-approved syntax is included. *)
-program   = "void", "{", { statement }, "}" ;
-statement = "gret.use", "(", string, ")", [ ";" ] ;
-string    = '"', { character | escape }, '"' ;
-escape    = "\\", ("n" | "r" | "t" | '"' | "\\") ;
+(* Gret grammar: only creator-approved source syntax is included. *)
+program      = "void", "{", { statement }, "}" ;
+statement    = "gret.use", "(", string, ")", [ ";" ] ;
+string       = '"', { character | escape }, '"' ;
+escape       = "\\", ("n" | "r" | "t" | '"' | "\\") ;
+
+(* A gret.use string wrapped in single quotes is interpreted as arithmetic. *)
+calculation  = "'", expression, "'" ;
+expression   = term, { ("+" | "-"), term } ;
+term         = unary, { ("*" | "/" | "%"), unary } ;
+unary        = [ "+" | "-" ], primary ;
+primary      = number | "(", expression, ")" ;
+number       = digit, { digit }, [ ".", digit, { digit } ] ;
