@@ -1,38 +1,42 @@
-# Gret bootstrap architecture
+# Gret compiler architecture
 
-## Current pipeline
+## Active pipeline
 
 ```text
 .grt source
    |
    v
-Rust lexer -> Gret parser -> Gret instruction representation
-                               |                    |
-                               v                    v
-                         Gret interpreter     Gret bytecode compiler
-                                                    |
-                                                    v
-                                             .grbc bytecode
-                                                    |
-                                                    v
-                                               Gret VM
+Python lexer -> Python parser -> Gret instruction representation
+          |                         |
+          v                         v
+   Python interpreter         Python bytecode compiler
+          |                         |
+          v                         v
+       output                 .grbc (GRETBC01)
+                                    |
+                         +----------+----------+
+                         |                     |
+                         v                     v
+                 Python bytecode VM       C++17 native VM
 ```
 
-## Language grammar currently approved
+JavaScript is not part of the compiler, interpreter, bytecode format, or runtime.
+
+## Approved grammar
 
 ```ebnf
 program   = "void", "{", { statement }, "}" ;
 statement = "gret.use", "(", string, ")", [ ";" ] ;
 ```
 
-No additional language commands are implemented. Unknown commands fail with an error.
+This grammar contains only the source syntax explicitly approved by Gret's creator. No other commands or language constructs are implemented.
 
-## Runtime and bytecode
+## Bytecode
 
-The bootstrap toolchain is a Rust executable using only the Rust standard library. It does not delegate parsing, interpretation, or compilation to Python or C++. JavaScript is an optional generated output target; running that output requires Node.js or another JavaScript runtime.
+The binary format begins with the eight-byte `GRETBC01` header. Opcode `1` is followed by a little-endian 32-bit UTF-8 byte length and that many bytes. Opcode `0` ends the program. Both the Python and C++ runtimes validate the header, opcodes, lengths, and end marker.
 
-The compiler emits the Gret bytecode format, beginning with the `GRETBC01` magic header. The initial instruction set contains an output instruction for the one creator-approved statement. The JavaScript backend emits equivalent `console.log(...)` statements with string escaping. Both backends consume the same parsed instruction representation, so they cannot silently diverge in source grammar. The VM validates the header, opcodes, lengths, UTF-8 data, and end marker before completing execution.
+## Bootstrap status
 
-## Self-hosting roadmap
+Python currently owns the frontend, compiler, and source/bytecode interpreter. C++17 owns an independent native bytecode VM. This is a working foundation for the language, not a mature optimizing compiler or self-hosted compiler yet.
 
-The Rust implementation is a bootstrap compiler/interpreter, not yet a self-hosted compiler. Self-hosting requires additional creator-approved Gret language capabilities (for example, data structures, control flow, functions, and file/build facilities). Those must not be added without the creator defining their syntax and semantics.
+Self-hosting can be considered only after Gret's creator defines enough language features and their exact syntax and semantics.
