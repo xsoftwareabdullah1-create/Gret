@@ -66,9 +66,13 @@ cmake --build build
 ./build/gret-vm examples/hello.grbc
 ```
 
-## VS Code
+## VS Code and VSCodroid
 
-The extension provides run, compile, bytecode execution, and native VM commands. Configure `gret.pythonPath` and `gret.vmPath` if required. VSCodroid compatibility has not yet been verified.
+The Gret extension provides `.grt` file association, syntax highlighting, source run, bytecode compilation, bytecode interpretation, and native C++ VM commands. VSCodroid is a VS Code OSS-based Android editor, so install the packaged `.vsix` extension using its Extensions view / install-from-VSIX action if that build exposes it.
+
+On Android, the compiler and VM must be available to the integrated terminal. Install Python, CMake, and Clang in the VSCodroid/Termux shell, then build the VM using the Android / Termux commands above. In Gret settings, set `gret.pythonPath` to the Python executable visible in that terminal and `gret.vmPath` to the absolute path of the built `gret-vm` executable. The default values are `python3` and `gret-vm`.
+
+See [docs/VSCODROID.md](docs/VSCODROID.md) for the Android setup. Extension installation and execution must still be tested on the actual VSCodroid APK/device.
 
 ## Language design rule
 
