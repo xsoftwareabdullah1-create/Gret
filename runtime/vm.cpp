@@ -83,7 +83,7 @@ class Calculator {
         std::string token = text.substr(start, pos - start);
         char* end = nullptr;
         long double value = std::strtold(token.c_str(), &end);
-        if (!end || *end != '\\0' || !std::isfinite(value))
+        if (!end || *end != '\0' || !std::isfinite(value))
             throw std::runtime_error("invalid numeric literal");
         return {value, dot};
     }
@@ -126,11 +126,11 @@ int main(int argc, char** argv) {
             if (length > data.size() - pos) throw std::runtime_error("truncated instruction data");
             std::string payload(reinterpret_cast<const char*>(data.data() + pos), length);
             pos += length;
-            if (opcode == 1) std::cout << payload << '\\n';
-            else std::cout << Calculator(payload).run() << '\\n';
+            if (opcode == 1) std::cout << payload << '\n';
+            else std::cout << Calculator(payload).run() << '\n';
         }
     } catch (const std::exception& error) {
-        std::cerr << "Gret VM error: " << error.what() << '\\n';
+        std::cerr << "Gret VM error: " << error.what() << '\n';
         return 1;
     }
 }
