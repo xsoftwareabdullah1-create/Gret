@@ -46,11 +46,11 @@ function activate(context) {
     }),
     vscode.commands.registerCommand("gret.runBytecode", () => {
       const file = activeFile();
-      if (file) runCommand(getPython(), [compiler, "exec", file.replace(/\\.grt$/, ".grbc")], "Gret Bytecode Interpreter", path.dirname(file));
+      if (file) runCommand(getPython(), [compiler, "exec", file.replace(/\.grt$/, ".grbc")], "Gret Bytecode Interpreter", path.dirname(file));
     }),
     vscode.commands.registerCommand("gret.runNativeVm", () => {
       const file = activeFile();
-      if (file) runCommand(getVm(), [file.replace(/\\.grt$/, ".grbc")], "Gret C++ VM", path.dirname(file));
+      if (file) runCommand(getVm(), [file.replace(/\.grt$/, ".grbc")], "Gret C++ VM", path.dirname(file));
     })
   );
 }
