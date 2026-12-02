@@ -45,7 +45,7 @@ def calculate(expression: str) -> int | float:
             return visit(node.body)
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             literal = ast.get_source_segment(expression, node)
-            if not literal or not re.fullmatch(r"\\d+(?:\\.\\d+)?", literal):
+            if not literal or not re.fullmatch(r"\d+(?:\.\d+)?", literal):
                 raise ValueError("use ordinary decimal numeric literals")
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in binary:
