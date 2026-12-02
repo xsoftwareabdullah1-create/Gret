@@ -5,27 +5,51 @@
   "version": "0.3.0",
   "publisher": "xsoftwareabdullah1-create",
   "license": "MIT",
-  "engines": { "vscode": "^1.80.0" },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "main": "./extension.js",
-  "files": ["extension.js", "compiler/**", "language-configuration.json", "syntaxes/**", "README.md"],
   "contributes": {
-    "languages": [{
-      "id": "gret",
-      "aliases": ["Gret", "gret"],
-      "extensions": [".grt"],
-      "configuration": "./language-configuration.json"
-    }],
-    "grammars": [{
-      "language": "gret",
-      "scopeName": "source.gret",
-      "path": "./syntaxes/gret.tmLanguage.json"
-    }],
+    "languages": [
+      {
+        "id": "gret",
+        "aliases": [
+          "Gret",
+          "gret"
+        ],
+        "extensions": [
+          ".grt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gret",
+        "scopeName": "source.gret",
+        "path": "./syntaxes/gret.tmLanguage.json"
+      }
+    ],
     "commands": [
-      { "command": "gret.runFile", "title": "Gret: Run Current File" },
-      { "command": "gret.compileFile", "title": "Gret: Compile Current File" },
-      { "command": "gret.runBytecode", "title": "Gret: Run Gret Bytecode" },
-      { "command": "gret.runNativeVm", "title": "Gret: Run Bytecode with C++ VM" }
+      {
+        "command": "gret.runFile",
+        "title": "Gret: Run Current File"
+      },
+      {
+        "command": "gret.compileFile",
+        "title": "Gret: Compile Current File"
+      },
+      {
+        "command": "gret.runBytecode",
+        "title": "Gret: Run Gret Bytecode"
+      },
+      {
+        "command": "gret.runNativeVm",
+        "title": "Gret: Run Bytecode with C++ VM"
+      }
     ],
     "configuration": {
       "title": "Gret",
@@ -42,5 +66,9 @@
         }
       }
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xsoftwareabdullah1-create/Gret.git"
   }
 }
