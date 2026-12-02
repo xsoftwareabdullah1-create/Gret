@@ -1,9 +1,11 @@
 import importlib.util
 import unittest
+import sys
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("gret_compiler", Path(__file__).parents[1] / "compiler" / "gret.py")
 gret = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = gret
 SPEC.loader.exec_module(gret)
 
 
