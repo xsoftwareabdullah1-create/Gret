@@ -14,7 +14,8 @@ class GretCompilerTests(unittest.TestCase):
         self.assertEqual(gret.parse('void { gret.use("hii") }'), [gret.Output("hii")])
 
     def test_escaped_string(self):
-        self.assertEqual(gret.parse(r'void { gret.use("a\\nb") }'), [gret.Output("a\nb")])
+        source = 'void { gret.use("a\\nb") }'
+        self.assertEqual(gret.parse(source), [gret.Output("a\nb")])
 
     def test_calculation_command(self):
         self.assertEqual(gret.parse("""void { gret.use("'22+3'") }"""), [gret.Calculate("22+3")])
