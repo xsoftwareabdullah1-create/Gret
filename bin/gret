@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run from a Gret checkout; use scripts/install-termux.sh for a persistent PATH command.
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+exec python3 "$ROOT/compiler/gret.py" "$@"
