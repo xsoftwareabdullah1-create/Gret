@@ -53,3 +53,16 @@ The C++ VM command runs the already compiled `.grbc` file. Use **Gret: Compile C
 - This integration does not bundle a Python interpreter or ARM64 VM binary inside the VSIX.
 - VSCodroid's exact VSIX installation UI and terminal environment vary by build. Verify them on the installed APK; successful desktop VS Code packaging alone does not prove device compatibility.
 - Gret's current language features remain limited to the creator-approved output and arithmetic syntax.
+
+
+## 4. Run Gret as an offline browser page
+
+Create a `.grt` file with the creator-approved button syntax:
+
+```gret
+void {
+    button(input(click))
+}
+```
+
+From the integrated terminal, run `gret p.grt` (replace `p.grt` with your actual filename). Gret writes `p.html` beside the source file. Open that HTML file in the phone browser; it is self-contained and works offline. The Run Current File extension command uses the same `gret` CLI and generates the HTML when the source contains the button statement.
