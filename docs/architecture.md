@@ -22,14 +22,19 @@ Python lexer -> Python parser -> Gret instruction representation
 
 JavaScript is not part of the compiler, interpreter, bytecode format, or runtime.
 
+## Repository boundaries
+
+- `compiler/` owns the current Python bootstrap frontend, compiler, and interpreters.
+- `runtime/` owns the standalone native C++ VM.
+- `Grammar/` records the creator-approved grammar.
+- `Include/`, `Objects/`, `Modules/`, and `Lib/` reserve clear boundaries for future runtime APIs, built-in values, native modules, and standard-library code.
+- `Programs/`, `Tools/`, `Platforms/`, and `PC/` reserve toolchain, developer tooling, platform, and Windows-specific responsibilities.
+
+The reserved directories are architecture scaffolding, not implemented features. See [InternalDocs/structure.md](../InternalDocs/structure.md).
+
 ## Approved grammar
 
-```ebnf
-program   = "void", "{", { statement }, "}" ;
-statement = "gret.use", "(", string, ")", [ ";" ] ;
-```
-
-This grammar contains only the source syntax explicitly approved by Gret's creator. No other commands or language constructs are implemented.
+The authoritative minimal grammar is [Grammar/gret.ebnf](../Grammar/gret.ebnf). It contains only source syntax explicitly approved by Gret's creator. No other commands or language constructs are implemented.
 
 ## Bytecode
 
