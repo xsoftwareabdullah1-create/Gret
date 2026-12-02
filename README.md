@@ -24,7 +24,7 @@ The bootstrap compiler and interpreter are implemented in **Rust** using only th
 
 - Gret interpreter: parses and executes `.grt` source
 - Gret compiler: compiles `.grt` into Gret bytecode (`.grbc`)
-- Gret VM: executes the compiled bytecode
+- Gret VM: executes the compiled bytecode\n- JavaScript transpiler: converts the same parsed Gret program into JavaScript (`.js`)\n- Both backends share the same lexer, parser, and approved language syntax
 - Lexer, parser, bytecode validation, and tests
 
 This is the bootstrap stage. The long-term goal is a self-hosted compiler written in Gret after its creator defines enough language features to express one.
@@ -74,7 +74,7 @@ This repository includes syntax highlighting and these editor commands:
 
 - Gret: Run Current File
 - Gret: Compile Current File
-- Gret: Run Compiled Bytecode
+- Gret: Run Compiled Bytecode\n- Gret: Transpile Current File to JavaScript
 
 Build the Gret executable and make it available on PATH, or set `gret.executablePath` to its absolute path in editor settings.
 
