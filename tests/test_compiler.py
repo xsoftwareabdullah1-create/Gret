@@ -40,6 +40,29 @@ class GretCompilerTests(unittest.TestCase):
         program = [gret.Output("hii"), gret.Calculate("22+3"), gret.Output("नमस्ते")]
         self.assertEqual(gret.decode(gret.encode(program)), program)
 
+
+    def test_button_click_syntax_is_parsed(self):
+        self.assertEqual(gret.parse("void { button(input(click)) }"), [gret.ButtonClick()])
+
+    def test_button_program_generates_standalone_offline_html(self):
+        source = Path(__file__).parents[1] / "tests" / "button-fixture.grt"
+        source.write_text("void { button(input(click)) }", encoding="utf-8")
+        try:
+            program = gret.parse(source.read_text(encoding="utf-8"))
+            output = gret.build_web(source, program)
+            page = output.read_text(encoding="utf-8")
+            self.assertIn('<button type="submit">Click</button>', page)
+            self.assertIn('id="gret-clicked"', page)
+            self.assertNotIn("<script", page.lower())
+            self.assertEqual(output, source.with_suffix(".html"))
+        finally:
+            source.unlink(missing_ok=True)
+            source.with_suffix(".html").unlink(missing_ok=True)
+
+    def test_button_bytecode_round_trip(self):
+        program = [gret.ButtonClick()]
+        self.assertEqual(gret.decode(gret.encode(program)), program)
+
     def test_rejects_bad_header(self):
         with self.assertRaisesRegex(ValueError, "header"):
             gret.decode(b"NOTGRET")
