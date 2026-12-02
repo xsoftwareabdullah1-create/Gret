@@ -30,7 +30,7 @@
       "patterns": [
         {
           "name": "constant.character.escape.gret",
-          "match": "\\\\\\\\."
+          "match": "\\\\."
         },
         {
           "name": "keyword.operator.arithmetic.gret",
@@ -42,7 +42,7 @@
       "patterns": [
         {
           "name": "support.function.gret",
-          "match": "\\\\bgret\\\\.use\\\\b"
+          "match": "\\bgret\\.use\\b"
         }
       ]
     },
@@ -50,7 +50,7 @@
       "patterns": [
         {
           "name": "keyword.control.gret",
-          "match": "\\\\bvoid\\\\b"
+          "match": "\\bvoid\\b"
         },
         {
           "name": "punctuation.section.block.begin.gret",
