@@ -23,3 +23,12 @@ jobs:
           ./target/release/gret compile examples/hello.grt -o hello.grbc
           ./target/release/gret exec hello.grbc > bytecode.out
           test "$(cat bytecode.out)" = "hii"
+      - name: Package VS Code extension
+        run: |
+          npm install --global @vscode/vsce
+          vsce package --out gret-language.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gret-vscode-extension
+          path: gret-language.vsix
+          if-no-files-found: error
