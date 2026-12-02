@@ -224,7 +224,7 @@ def render_html(program: list[Output | Calculate | ButtonClick], title: str) -> 
                 '<p id="gret-clicked" class="clicked">Button clicked</p>'
             )
     safe_title = html.escape(title)
-    body = "\\n".join(parts)
+    body = "\n".join(parts)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -262,7 +262,7 @@ def main() -> int:
             cmd.add_argument("-o", "--output")
     argv = sys.argv[1:]
     # Convenience form: `gret program.grt` means `gret run program.grt`.
-    if argv and argv[0] not in {"run", "compile", "exec", "-h", "--help"} and not argv[0].startswith("-"):
+    if argv and argv[0] not in {"run", "compile", "exec", "web", "-h", "--help"} and not argv[0].startswith("-"):
         argv.insert(0, "run")
     args = parser.parse_args(argv)
     path = Path(args.file)
