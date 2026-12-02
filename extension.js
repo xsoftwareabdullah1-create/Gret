@@ -42,7 +42,7 @@ function activate(context) {
     vscode.commands.registerCommand("gret.runBytecode", () => {
       const file = activeFile();
       if (file) {
-        const bytecode = file.replace(/\\.grt$/, ".grbc");
+        const bytecode = file.replace(/\.grt$/, ".grbc");
         runGret(["exec", bytecode], "Gret Bytecode", path.dirname(file));
       }
     })
