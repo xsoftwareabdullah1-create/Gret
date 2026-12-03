@@ -1,7 +1,9 @@
 (* Gret grammar: only creator-approved source syntax is included. *)
 program      = { comment }, "void", "{", { statement | comment }, "}" ;
 comment      = "~~~", { character }, newline ;
-statement    = ( "gret.use", "(", string, ")" | "button", "(", "input", "(", "click", ")", ")" ), [ ";" ] ;
+statement    = ( "gret.use", "(", string, ")"
+               | "gret.input", "(", "take", "(", string, "(", ")", ")", ")"
+               | "button", "(", "input", "(", "click", ")", ")" ), [ ";" ] ;
 string       = '"', { character | escape }, '"' ;
 escape       = "\\", ("n" | "r" | "t" | '"' | "\\" ) ;
 
