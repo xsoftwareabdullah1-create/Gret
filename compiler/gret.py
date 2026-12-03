@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import ast
-import html
 import operator
 import re
 import struct
+import json
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -237,46 +239,35 @@ def execute(program: list[Output | Calculate | Input | ButtonClick]) -> list[str
     return input_values
 
 
-def render_html(program: list[Output | Calculate | Input | ButtonClick], title: str) -> str:
-    """Render a self-contained offline HTML page without a JavaScript runtime."""
-    parts: list[str] = []
+def launch_android_native(program: list[Output | Calculate | Input | ButtonClick], title: str) -> None:
+    """Launch the installed Gret Android companion and render native Android widgets."""
+    if any(isinstance(item, Input) for item in program):
+        raise ValueError("gret.input is terminal-only; it cannot be combined with the Android native button window")
+    am = shutil.which("am")
+    if not am:
+        raise ValueError("Android Activity Manager 'am' was not found. Run Gret inside the Android/Termux environment.")
+    package = "com.gret.runtime"
+    activity = f"{package}/.MainActivity"
+    items = []
     for instruction in program:
         if isinstance(instruction, Output):
-            parts.append(f"<p>{html.escape(instruction.value)}</p>")
+            items.append({"type": "text", "value": instruction.value})
         elif isinstance(instruction, Calculate):
-            parts.append(f"<p>{html.escape(str(calculate(instruction.expression)))}</p>")
-        else:
-            parts.append(
-                '<form action="#gret-clicked"><button type="submit">Click</button></form>'
-                '<p id="gret-clicked" class="clicked">Button clicked</p>'
-            )
-    safe_title = html.escape(title)
-    body = "\n".join(parts)
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{safe_title}</title>
-<style>
-:root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
-body {{ margin: 0; padding: 2rem; }}
-button {{ padding: .8rem 1.4rem; border: 0; border-radius: .7rem; font: inherit; cursor: pointer; }}
-.clicked {{ display: none; }}
-.clicked:target {{ display: block; }}
-</style>
-</head>
-<body>
-{body}
-</body>
-</html>
-"""
+            items.append({"type": "text", "value": str(calculate(instruction.expression))})
+        elif isinstance(instruction, ButtonClick):
+            items.append({"type": "button", "value": "Click"})
+    payload = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
+    result = subprocess.run(
+        [am, "start", "-n", activity, "--es", "gret_title", title, "--es", "gret_program", payload],
+        check=False, capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(
+            "Could not launch Gret Native Runtime. Install android-runtime/app/build/outputs/apk/debug/app-debug.apk "
+            f"first. Android says: {detail or 'Activity launch failed'}"
+        )
 
-
-def build_web(source_path: Path, program: list[Output | Calculate | Input | ButtonClick]) -> Path:
-    output = source_path.with_suffix(".html")
-    output.write_text(render_html(program, source_path.stem), encoding="utf-8")
-    return output
 
 
 def repl() -> int:
@@ -308,8 +299,7 @@ def repl() -> int:
                 program = parse(source)
 
             if any(isinstance(item, ButtonClick) for item in program):
-                print("Button instructions need a .grt file for HTML preview.")
-                print("Save this code in a .grt file, then run: gret filename.grt")
+                print("Save the program as a .grt file and run it in Android to open the native Gret window.")
             else:
                 execute(program)
         except EOFError:
@@ -324,7 +314,7 @@ def repl() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="gret", description="Gret compiler and interpreter")
     sub = parser.add_subparsers(dest="command", required=False)
-    for name in ("run", "compile", "exec", "web"):
+    for name in ("run", "compile", "exec"):
         cmd = sub.add_parser(name)
         cmd.add_argument("file")
         if name == "compile":
@@ -333,26 +323,20 @@ def main() -> int:
     if not argv:
         return repl()
     # Convenience form: `gret program.grt` means `gret run program.grt`.
-    if argv and argv[0] not in {"run", "compile", "exec", "web", "-h", "--help"} and not argv[0].startswith("-"):
+    if argv and argv[0] not in {"run", "compile", "exec", "-h", "--help"} and not argv[0].startswith("-"):
         argv.insert(0, "run")
     args = parser.parse_args(argv)
     path = Path(args.file)
     try:
-        if args.command in ("run", "compile", "web") and path.suffix != ".grt":
+        if args.command in ("run", "compile") and path.suffix != ".grt":
             raise ValueError("Gret source files must use the .grt extension")
         if args.command == "run":
             program = parse(path.read_text(encoding="utf-8"))
-            if any(isinstance(item, Input) for item in program) and any(isinstance(item, ButtonClick) for item in program):
-                raise ValueError("gret.input is terminal-only for now; do not combine it with button(input(click)) in a web-target file")
             if any(isinstance(item, ButtonClick) for item in program):
-                output = build_web(path, program)
-                print(f"Generated offline Gret app: {output}")
-                print("Open this HTML file in your browser; it works offline.")
+                launch_android_native(program, path.stem)
+                print("Opened Gret native Android window.")
             else:
                 execute(program)
-        elif args.command == "web":
-            output = build_web(path, parse(path.read_text(encoding="utf-8")))
-            print(f"Generated offline Gret app: {output}")
         elif args.command == "compile":
             output = Path(args.output) if args.output else path.with_suffix(".grbc")
             output.write_bytes(encode(parse(path.read_text(encoding="utf-8"))))
