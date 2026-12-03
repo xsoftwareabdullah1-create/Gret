@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Learn the currently supported Gret language syntax."><title>First steps — Gret</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">G</span><span>Gret<small>Programming language</small></span></a><nav><a href="index.html">Home</a><a href="docs.html">Documentation</a><a class="active" href="tutorial.html">Tutorial</a><a href="downloads.html">Downloads</a><a class="nav-github" href="https://github.com/xsoftwareabdullah1-create/Gret">GitHub ↗</a></nav></header>
+<main class="article-wrap"><p class="eyebrow">LEARN GRET</p><h1>Your first steps with Gret</h1><p class="page-lead">This short guide uses only syntax available in the current bootstrap implementation.</p>
+<section><h2>1. Create a source file</h2><p>Create a file named <code>hello.grt</code> and add:</p><pre><code>void {
+    gret.use("Hello from Gret!")
+}</code></pre></section>
+<section><h2>2. Run your program</h2><p>From the Gret repository directory, run:</p><pre><code>python compiler/gret.py run examples/hello.grt</code></pre><p>Or use the installed command:</p><pre><code>gret examples/hello.grt</code></pre></section>
+<section><h2>3. Try a calculation</h2><pre><code>void {
+    gret.use("'22+3'")
+}</code></pre><p>The result is <code>25</code>. Try changing the numbers and operators.</p></section>
+<section><h2>4. Ask for terminal input</h2><pre><code>void {
+    gret.input(take("What is your name?"()))
+}</code></pre><p>Gret displays the prompt and reads a line from the terminal. Using the entered value in later calculations is not implemented yet.</p></section>
+<section><h2>5. Add a comment</h2><pre><code>~~~ This line is a comment
+void {
+    gret.use("Comments are ignored")
+}</code></pre></section>
+<div class="notice"><b>Keep learning</b><p>See the <a href="docs.html">language reference</a> for exact current behavior, or visit the <a href="https://github.com/xsoftwareabdullah1-create/Gret">GitHub repository</a> to follow development.</p></div></main>
+<footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">G</span><span>Gret<small>Programming language</small></span></a><p>Learn by building, one feature at a time.</p><div><a href="docs.html">Docs</a><a href="downloads.html">Install</a><a href="https://github.com/xsoftwareabdullah1-create/Gret">Source code</a></div><small>© Gret project</small></footer></body></html>
