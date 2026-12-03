@@ -1,5 +1,6 @@
 (* Gret grammar: only creator-approved source syntax is included. *)
-program      = "void", "{", { statement }, "}" ;
+program      = { comment }, "void", "{", { statement | comment }, "}" ;
+comment      = "~~~", { character }, newline ;
 statement    = ( "gret.use", "(", string, ")" | "button", "(", "input", "(", "click", ")", ")" ), [ ";" ] ;
 string       = '"', { character | escape }, '"' ;
 escape       = "\\", ("n" | "r" | "t" | '"' | "\\" ) ;
@@ -13,3 +14,5 @@ primary      = number | "(", expression, ")" ;
 number       = digit, { digit }, [ ".", digit, { digit } ] ;
 
 (* button(input(click)) creates a clickable button in the offline HTML target. *)
+
+(* A ~~~ comment runs to the end of its line. *)
