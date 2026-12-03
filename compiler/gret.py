@@ -26,6 +26,11 @@ class Calculate:
 
 
 @dataclass(frozen=True)
+class Input:
+    prompt: str
+
+
+@dataclass(frozen=True)
 class ButtonClick:
     label: str = "Click"
 
@@ -72,7 +77,7 @@ def strip_comments(source: str) -> str:
     return re.sub(r"~~~[^\r\n]*", "", source)
 
 
-def parse(source: str) -> list[Output | Calculate | ButtonClick]:
+def parse(source: str) -> list[Output | Calculate | Input | ButtonClick]:
     source = strip_comments(source)
     tokens: list[tuple[str, str]] = []
     i = 0
@@ -124,7 +129,7 @@ def parse(source: str) -> list[Output | Calculate | ButtonClick]:
     if take("IDENT", "'void'") != "void":
         raise ValueError("program must start with 'void'")
     take("{", "'{'")
-    program: list[Output | Calculate | ButtonClick] = []
+    program: list[Output | Calculate | Input | ButtonClick] = []
     while pos < len(tokens) and tokens[pos][0] != "}":
         command = take("IDENT", "Gret command")
         if command == "button":
@@ -137,6 +142,17 @@ def parse(source: str) -> list[Output | Calculate | ButtonClick]:
             take(")", "')'")
             take(")", "')'")
             program.append(ButtonClick())
+        elif command == "gret.input":
+            take("(", "'('")
+            if take("IDENT", "'take'") != "take":
+                raise ValueError("gret.input expects take(prompt())")
+            take("(", "'('")
+            prompt = take("STRING", "input prompt string")
+            take("(", "'('")
+            take(")", "')'")
+            take(")", "')'")
+            take(")", "')'")
+            program.append(Input(prompt))
         elif command == "gret.use":
             take("(", "'('")
             value = take("STRING", "quoted string")
@@ -150,7 +166,7 @@ def parse(source: str) -> list[Output | Calculate | ButtonClick]:
             else:
                 program.append(Output(value))
         else:
-            raise ValueError(f"unknown command {command!r}; supported commands: gret.use and button(input(click))")
+            raise ValueError(f"unknown command {command!r}; supported commands: gret.use, gret.input(take(...())), and button(input(click))")
         if pos < len(tokens) and tokens[pos][0] == ";":
             pos += 1
     take("}", "'}'")
@@ -159,11 +175,11 @@ def parse(source: str) -> list[Output | Calculate | ButtonClick]:
     return program
 
 
-def encode(program: list[Output | Calculate | ButtonClick]) -> bytes:
+def encode(program: list[Output | Calculate | Input | ButtonClick]) -> bytes:
     data = bytearray(MAGIC)
     for instruction in program:
-        opcode = 3 if isinstance(instruction, ButtonClick) else (2 if isinstance(instruction, Calculate) else 1)
-        raw = (instruction.expression if opcode == 2 else (instruction.value if opcode == 1 else instruction.label)).encode("utf-8")
+        opcode = 3 if isinstance(instruction, ButtonClick) else (4 if isinstance(instruction, Input) else (2 if isinstance(instruction, Calculate) else 1))
+        raw = (instruction.expression if opcode == 2 else (instruction.value if opcode == 1 else (instruction.prompt if opcode == 4 else instruction.label))).encode("utf-8")
         if len(raw) > 0xFFFFFFFF:
             raise ValueError("instruction too large for Gret bytecode")
         data.append(opcode)
@@ -173,11 +189,11 @@ def encode(program: list[Output | Calculate | ButtonClick]) -> bytes:
     return bytes(data)
 
 
-def decode(data: bytes) -> list[Output | Calculate | ButtonClick]:
+def decode(data: bytes) -> list[Output | Calculate | Input | ButtonClick]:
     if not data.startswith(MAGIC):
         raise ValueError("invalid Gret bytecode header")
     pos = len(MAGIC)
-    result: list[Output | Calculate | ButtonClick] = []
+    result: list[Output | Calculate | Input | ButtonClick] = []
     while True:
         if pos >= len(data):
             raise ValueError("truncated Gret bytecode")
@@ -187,7 +203,7 @@ def decode(data: bytes) -> list[Output | Calculate | ButtonClick]:
             if pos != len(data):
                 raise ValueError("trailing data after Gret bytecode end")
             return result
-        if opcode not in (1, 2, 3):
+        if opcode not in (1, 2, 3, 4):
             raise ValueError(f"unknown Gret bytecode opcode: {opcode}")
         if pos + 4 > len(data):
             raise ValueError("truncated instruction length")
@@ -200,7 +216,7 @@ def decode(data: bytes) -> list[Output | Calculate | ButtonClick]:
         except UnicodeDecodeError as exc:
             raise ValueError("invalid UTF-8 in bytecode") from exc
         pos += length
-        instruction = Output(value) if opcode == 1 else (Calculate(value) if opcode == 2 else ButtonClick(value))
+        instruction = Output(value) if opcode == 1 else (Calculate(value) if opcode == 2 else (ButtonClick(value) if opcode == 3 else Input(value)))
         if opcode == 2:
             calculate(value)
         if opcode == 3 and value != "Click":
@@ -208,15 +224,20 @@ def decode(data: bytes) -> list[Output | Calculate | ButtonClick]:
         result.append(instruction)
 
 
-def execute(program: list[Output | Calculate | ButtonClick]) -> None:
+def execute(program: list[Output | Calculate | Input | ButtonClick]) -> list[str]:
+    input_values: list[str] = []
     for instruction in program:
         if isinstance(instruction, ButtonClick):
             raise ValueError("button(input(click)) requires the Gret web target; run the .grt source file")
+        if isinstance(instruction, Input):
+            input_values.append(input(instruction.prompt))
+            continue
         value = instruction.value if isinstance(instruction, Output) else calculate(instruction.expression)
         print(value)
+    return input_values
 
 
-def render_html(program: list[Output | Calculate | ButtonClick], title: str) -> str:
+def render_html(program: list[Output | Calculate | Input | ButtonClick], title: str) -> str:
     """Render a self-contained offline HTML page without a JavaScript runtime."""
     parts: list[str] = []
     for instruction in program:
@@ -252,7 +273,7 @@ button {{ padding: .8rem 1.4rem; border: 0; border-radius: .7rem; font: inherit;
 """
 
 
-def build_web(source_path: Path, program: list[Output | Calculate | ButtonClick]) -> Path:
+def build_web(source_path: Path, program: list[Output | Calculate | Input | ButtonClick]) -> Path:
     output = source_path.with_suffix(".html")
     output.write_text(render_html(program, source_path.stem), encoding="utf-8")
     return output
@@ -321,6 +342,8 @@ def main() -> int:
             raise ValueError("Gret source files must use the .grt extension")
         if args.command == "run":
             program = parse(path.read_text(encoding="utf-8"))
+            if any(isinstance(item, Input) for item in program) and any(isinstance(item, ButtonClick) for item in program):
+                raise ValueError("gret.input is terminal-only for now; do not combine it with button(input(click)) in a web-target file")
             if any(isinstance(item, ButtonClick) for item in program):
                 output = build_web(path, program)
                 print(f"Generated offline Gret app: {output}")
