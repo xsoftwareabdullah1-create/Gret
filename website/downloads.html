@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Install and build the Gret programming language."><title>Downloads & installation — Gret</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">G</span><span>Gret<small>Programming language</small></span></a><nav><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="tutorial.html">Tutorial</a><a class="active" href="downloads.html">Downloads</a><a class="nav-github" href="https://github.com/xsoftwareabdullah1-create/Gret">GitHub ↗</a></nav></header>
+<main class="article-wrap"><p class="eyebrow">GET GRET</p><h1>Install the Gret toolchain</h1><p class="page-lead">Gret is currently distributed as source code. Clone the repository and run its bootstrap frontend; prebuilt installers for every platform are not available yet.</p>
+<div class="download-card"><div><span class="pill">Current development build</span><h2>Build from source</h2><p>Requires Python 3.10+, CMake and a C++17 compiler for the native VM.</p></div><a class="button primary" href="https://github.com/xsoftwareabdullah1-create/Gret">Repository ↗</a></div>
+<section><h2>Android / Termux</h2><pre><code>pkg update
+pkg install git python cmake clang
+git clone https://github.com/xsoftwareabdullah1-create/Gret.git
+cd Gret
+bash scripts/install-termux.sh
+gret examples/hello.grt</code></pre></section>
+<section><h2>Run tests and build the native VM</h2><pre><code>python -m unittest discover -s tests -v
+cmake -S . -B build
+cmake --build build
+./build/gret-vm examples/hello.grbc</code></pre></section>
+<section><h2>VS Code / VSCodroid</h2><p>The repository includes a VS Code extension which CI packages as a <code>.vsix</code> artifact. Open the <a href="https://github.com/xsoftwareabdullah1-create/Gret/actions">GitHub Actions builds</a>, select a successful run and download the <code>gret-vscode-extension</code> artifact. Install the extracted VSIX using the editor's install-from-VSIX feature, if available in that editor build. VSCodroid compatibility should be verified on the target device.</p></section>
+<section><h2>Builds and releases</h2><p>Automated build logs and downloadable workflow artifacts are available on <a href="https://github.com/xsoftwareabdullah1-create/Gret/actions">GitHub Actions</a>. Stable release packages will be published when release builds are ready.</p></section></main>
+<footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">G</span><span>Gret<small>Programming language</small></span></a><p>Source-first while the language is taking shape.</p><div><a href="docs.html">Docs</a><a href="tutorial.html">Tutorial</a><a href="https://github.com/xsoftwareabdullah1-create/Gret">Source code</a></div><small>© Gret project</small></footer></body></html>
