@@ -69,7 +69,7 @@ def calculate(expression: str) -> int | float:
 
 def strip_comments(source: str) -> str:
     """Remove creator-defined ~~~ line comments, including trailing comments."""
-    return re.sub(r"~~~[^\\r\\n]*", "", source)
+    return re.sub(r"~~~[^\r\n]*", "", source)
 
 
 def parse(source: str) -> list[Output | Calculate | ButtonClick]:
@@ -270,9 +270,9 @@ def repl() -> int:
             if not line.strip():
                 continue
             lines = [line]
-            while "{" not in "\\n".join(lines) or "\\n".join(lines).count("{") > "\\n".join(lines).count("}"):
+            while "{" not in "\n".join(lines) or "\n".join(lines).count("{") > "\n".join(lines).count("}"):
                 lines.append(input("....> "))
-            program = parse("\\n".join(lines))
+            program = parse("\n".join(lines))
             if any(isinstance(item, ButtonClick) for item in program):
                 print("Button instructions need a .grt file for HTML preview.")
                 print("Save this code in a .grt file, then run: gret filename.grt")
@@ -282,7 +282,7 @@ def repl() -> int:
             print()
             return 0
         except KeyboardInterrupt:
-            print("\\nUse exit to leave Gret.")
+            print("\nUse exit to leave Gret.")
         except ValueError as exc:
             print(f"Gret error: {exc}", file=sys.stderr)
 
