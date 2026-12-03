@@ -134,7 +134,7 @@ int main(int argc, char** argv) {
                 if (!std::getline(std::cin, answer)) throw std::runtime_error("input ended before a response was received");
             } else {
                 if (payload != "Click") throw std::runtime_error("invalid Gret button instruction");
-                throw std::runtime_error("button(input(click)) requires the Gret web target; generate an offline .html file from the .grt source");
+                throw std::runtime_error("button(input(click)) requires the Gret Android native runtime; run the .grt source with the Python frontend on Android");
             }
         }
     } catch (const std::exception& error) {
