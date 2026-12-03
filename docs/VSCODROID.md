@@ -10,6 +10,7 @@
 The extension registers the `.grt` language, syntax highlighting, and these commands:
 
 - Gret: Run Current File
+- Gret: Run in Native Android Window
 - Gret: Compile Current File
 - Gret: Run Gret Bytecode
 - Gret: Run Bytecode with C++ VM
@@ -55,19 +56,14 @@ The C++ VM command runs the already compiled `.grbc` file. Use **Gret: Compile C
 - Gret's current language features remain limited to the creator-approved output and arithmetic syntax.
 
 
-## 4. Run Gret as an offline browser page
+## 4. Run Gret in a native Android window
 
-Create a `.grt` file with the creator-approved button syntax:
+1. Download the `gret-native-android-runtime` artifact from a successful Gret CI run.
+2. Install `app-debug.apk` on the same Android device as VSCodroid/Termux.
+3. Open a `.grt` file containing the creator-defined button statement and choose **Gret: Run in Native Android Window** (or **Gret: Run Current File**).
 
-```gret
-void {
-    button(input(click))
-}
-```
-
-From the integrated terminal, run `gret p.grt` (replace `p.grt` with your actual filename). Gret writes `p.html` beside the source file. Open that HTML file in the phone browser; it is self-contained and works offline. The Run Current File extension command uses the same `gret` CLI and generates the HTML when the source contains the button statement.
-
+The Gret compiler starts the companion Activity through Android's `am` command. Android renders a real native Button widget. Clicking it displays **Button clicked**. No HTML file, browser, network, or JavaScript is used.
 
 ## 5. Gret comments and terminal REPL
 
-The comment marker is `~~~`; everything after it on the same line is ignored. In the integrated terminal, run `gret` with no filename to enter the interactive REPL. Enter a complete `void { ... }` block. Type `exit` or `quit` to leave. To preview a button, save the program as a `.grt` file and run `gret filename.grt`; then open the generated sibling `.html` file in the browser. The HTML preview is offline.
+The comment marker is `~~~`; everything after it on the same line is ignored. In the integrated terminal, run `gret` with no filename to enter the interactive REPL. Enter a complete `void { ... }` block. Type `exit` or `quit` to leave. To preview a button, save the program as a `.grt` file and run `gret filename.grt`; then run it in the Android environment to open the native Gret window.
