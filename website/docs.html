@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Gret language documentation and current syntax reference."><title>Documentation — Gret</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">G</span><span>Gret<small>Programming language</small></span></a><nav><a href="index.html">Home</a><a class="active" href="docs.html">Documentation</a><a href="tutorial.html">Tutorial</a><a href="downloads.html">Downloads</a><a class="nav-github" href="https://github.com/xsoftwareabdullah1-create/Gret">GitHub ↗</a></nav></header>
+<main class="page-wrap"><aside class="side-nav"><b>Documentation</b><a href="#overview">Overview</a><a href="#program">Program structure</a><a href="#output">Output</a><a href="#math">Calculations</a><a href="#input">Terminal input</a><a href="#comments">Comments</a><a href="#toolchain">Toolchain</a></aside><article class="doc-content"><p class="eyebrow">LANGUAGE REFERENCE</p><h1>Gret documentation</h1><p class="page-lead">A practical reference for the syntax currently implemented in the Gret repository. This page distinguishes working core syntax from features still being designed.</p>
+<div class="notice"><b>Development status</b><p>Gret is an early bootstrap language. Variables, general conditions, loops, classes, AI APIs and the full standard library are not yet part of the verified core syntax described here.</p></div>
+<section id="overview"><h2>Overview</h2><p>Gret source files use the <code>.grt</code> extension. A program is written inside a <code>void</code> block. The current bootstrap frontend is written in Python and the native bytecode VM is written in C++17.</p></section>
+<section id="program"><h2>Program structure</h2><pre><code>void {
+    gret.use("hii")
+}</code></pre><p>The source file contains one <code>void</code> block. Gret parses the commands inside it in order.</p></section>
+<section id="output"><h2>Output</h2><pre><code>void {
+    gret.use("Hello World")
+}</code></pre><p><code>gret.use</code> prints the supplied string. It also supports numeric values expressed using the current calculation form below.</p></section>
+<section id="math"><h2>Calculations</h2><pre><code>void {
+    gret.use("'22+3'")
+}</code></pre><p>The expression is placed inside a single-quoted expression within the Gret string. Supported operators are <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and <code>%</code>, with parentheses, unary signs and normal arithmetic precedence. Division returns a floating-point result.</p></section>
+<section id="input"><h2>Terminal input</h2><pre><code>void {
+    gret.input(take("Enter your name"()))
+}</code></pre><p>The current input form displays a prompt and reads one line from the terminal. Input values are collected, but the language does not yet have a creator-approved variable/reference syntax for using them in later expressions. Terminal input cannot currently be combined with the Android button window.</p></section>
+<section id="comments"><h2>Comments</h2><pre><code>~~~ This is a comment
+void {
+    gret.use("Hello") ~~~ trailing comment
+}</code></pre><p>The <code>~~~</code> marker starts a comment that continues to the end of the line.</p></section>
+<section><h2>Native Android button</h2><pre><code>void {
+    button(input(click))
+}</code></pre><p>This creator-defined statement is intended to launch the Gret Android companion runtime and show a native button window. It requires the companion APK. The standalone C++ VM does not yet create Android UI windows itself.</p></section>
+<section id="toolchain"><h2>Toolchain</h2><ul><li><b>Frontend:</b> Python bootstrap lexer, parser and compiler.</li><li><b>Bytecode:</b> Gret's <code>GRETBC01</code> format.</li><li><b>Interpreter:</b> Python bytecode interpreter.</li><li><b>Native VM:</b> C++17 bytecode execution.</li><li><b>Editor:</b> VS Code extension packaging is part of CI; actual VSCodroid device compatibility still needs device testing.</li></ul><p>For installation and build commands, see <a href="downloads.html">Downloads & installation</a>.</p></section>
+</article></main>
+<footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">G</span><span>Gret<small>Programming language</small></span></a><p>Documentation for the current development version.</p><div><a href="index.html">Home</a><a href="tutorial.html">Tutorial</a><a href="https://github.com/xsoftwareabdullah1-create/Gret">Source code</a></div><small>© Gret project</small></footer></body></html>
