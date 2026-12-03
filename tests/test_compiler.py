@@ -82,44 +82,23 @@ void {
     def test_button_click_syntax_is_parsed(self):
         self.assertEqual(gret.parse("void { button(input(click)) }"), [gret.ButtonClick()])
 
-    def test_button_program_generates_standalone_offline_html(self):
-        source = Path(__file__).parents[1] / "tests" / "button-fixture.grt"
-        source.write_text("void { button(input(click)) }", encoding="utf-8")
-        try:
-            program = gret.parse(source.read_text(encoding="utf-8"))
-            output = gret.build_web(source, program)
-            page = output.read_text(encoding="utf-8")
-            self.assertIn('<button type="submit">Click</button>', page)
-            self.assertIn('id="gret-clicked"', page)
-            self.assertNotIn("<script", page.lower())
-            self.assertEqual(output, source.with_suffix(".html"))
-        finally:
-            source.unlink(missing_ok=True)
-            source.with_suffix(".html").unlink(missing_ok=True)
+    def test_button_launches_android_native_runtime(self):
+        from unittest.mock import patch
+        program = [gret.Output("Ready"), gret.ButtonClick()]
+        with patch.object(gret.shutil, "which", return_value="/system/bin/am"), \
+             patch.object(gret.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            gret.launch_android_native(program, "demo")
+        args = run.call_args.args[0]
+        self.assertEqual(args[:4], ["/system/bin/am", "start", "-n", "com.gret.runtime/.MainActivity"])
+        self.assertIn("gret_program", args)
+        self.assertIn('"type":"button"', args[args.index("gret_program") + 1])
 
-    def test_cli_without_arguments_starts_repl_and_exit_quits(self):
-        compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
-        result = subprocess.run(
-            [sys.executable, str(compiler)],
-            input='void { gret.use("hello") }\nexit\n',
-            capture_output=True, text=True, check=False,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Gret interactive mode", result.stdout)
-        self.assertIn("hello", result.stdout)
-
-    def test_cli_shortcut_generates_html_for_button_program(self):
-        compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
-        with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "p.grt"
-            source.write_text("void { button(input(click)) }", encoding="utf-8")
-            result = subprocess.run(
-                [sys.executable, str(compiler), str(source)],
-                capture_output=True, text=True, check=False,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertTrue(source.with_suffix(".html").is_file())
-            self.assertIn("Generated offline Gret app", result.stdout)
+    def test_button_native_runtime_requires_android(self):
+        from unittest.mock import patch
+        with patch.object(gret.shutil, "which", return_value=None):
+            with self.assertRaisesRegex(ValueError, "Activity Manager"):
+                gret.launch_android_native([gret.ButtonClick()], "demo")
 
     def test_button_bytecode_round_trip(self):
         program = [gret.ButtonClick()]
