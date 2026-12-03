@@ -66,3 +66,8 @@ void {
 ```
 
 From the integrated terminal, run `gret p.grt` (replace `p.grt` with your actual filename). Gret writes `p.html` beside the source file. Open that HTML file in the phone browser; it is self-contained and works offline. The Run Current File extension command uses the same `gret` CLI and generates the HTML when the source contains the button statement.
+
+
+## 5. Gret comments and terminal REPL
+
+The comment marker is `~~~`; everything after it on the same line is ignored. In the integrated terminal, run `gret` with no filename to enter the interactive REPL. Enter a complete `void { ... }` block. Type `exit` or `quit` to leave. To preview a button, save the program as a `.grt` file and run `gret filename.grt`; then open the generated sibling `.html` file in the browser. The HTML preview is offline.
