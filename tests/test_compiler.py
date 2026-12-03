@@ -52,6 +52,33 @@ void {
         self.assertEqual(gret.decode(gret.encode(program)), program)
 
 
+    def test_creator_defined_input_syntax_is_parsed(self):
+        source = """void {
+    gret.input(take("take your first num"()))
+    gret.input(take("your second num"()))
+    gret.input(take("choose what do you want to do"()))
+}"""
+        self.assertEqual(gret.parse(source), [
+            gret.Input("take your first num"),
+            gret.Input("your second num"),
+            gret.Input("choose what do you want to do"),
+        ])
+
+    def test_input_bytecode_round_trip(self):
+        program = [gret.Input("Enter a value")]
+        self.assertEqual(gret.decode(gret.encode(program)), program)
+
+    def test_input_execution_reads_values_in_order(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        program = [gret.Input("First: "), gret.Input("Second: "), gret.Output("done")]
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO("12\\n8\\n")), redirect_stdout(output):
+            values = gret.execute(program)
+        self.assertEqual(values, ["12", "8"])
+        self.assertEqual(output.getvalue(), "First: Second: done\\n")
+
     def test_button_click_syntax_is_parsed(self):
         self.assertEqual(gret.parse("void { button(input(click)) }"), [gret.ButtonClick()])
 
