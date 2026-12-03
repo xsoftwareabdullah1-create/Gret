@@ -261,18 +261,31 @@ def build_web(source_path: Path, program: list[Output | Calculate | ButtonClick]
 def repl() -> int:
     """Interactive terminal loop. Each entry is a complete void block."""
     print("Gret interactive mode. Enter a complete void { ... } block.")
-    print("Type exit or quit to leave.")
+    print("REPL controls: clear, exit, quit")
     while True:
         try:
             line = input("gret> ")
-            if line.strip() in {"exit", "quit"}:
+            command = line.strip().lower()
+            if command in {"exit", "quit"}:
                 return 0
+            if command == "clear":
+                # Terminal control only; this is not a Gret source-language command.
+                print("\\033[2J\\033[H", end="", flush=True)
+                continue
             if not line.strip():
                 continue
+
             lines = [line]
-            while "{" not in "\n".join(lines) or "\n".join(lines).count("{") > "\n".join(lines).count("}"):
-                lines.append(input("....> "))
-            program = parse("\n".join(lines))
+            first = line.strip()
+            if not first.startswith("void"):
+                program = parse(line)
+            else:
+                source = "\\n".join(lines)
+                while source.count("{") > source.count("}"):
+                    lines.append(input("....> "))
+                    source = "\\n".join(lines)
+                program = parse(source)
+
             if any(isinstance(item, ButtonClick) for item in program):
                 print("Button instructions need a .grt file for HTML preview.")
                 print("Save this code in a .grt file, then run: gret filename.grt")
@@ -282,7 +295,7 @@ def repl() -> int:
             print()
             return 0
         except KeyboardInterrupt:
-            print("\nUse exit to leave Gret.")
+            print("\\nUse exit to leave Gret.")
         except ValueError as exc:
             print(f"Gret error: {exc}", file=sys.stderr)
 
