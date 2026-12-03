@@ -270,7 +270,7 @@ def repl() -> int:
                 return 0
             if command == "clear":
                 # Terminal control only; this is not a Gret source-language command.
-                print("\\033[2J\\033[H", end="", flush=True)
+                print("\033[2J\033[H", end="", flush=True)
                 continue
             if not line.strip():
                 continue
@@ -280,7 +280,7 @@ def repl() -> int:
             if not first.startswith("void"):
                 program = parse(line)
             else:
-                source = "\\n".join(lines)
+                source = "\n".join(lines)
                 while source.count("{") > source.count("}"):
                     lines.append(input("....> "))
                     source = "\\n".join(lines)
@@ -295,7 +295,7 @@ def repl() -> int:
             print()
             return 0
         except KeyboardInterrupt:
-            print("\\nUse exit to leave Gret.")
+            print("\nUse exit to leave Gret.")
         except ValueError as exc:
             print(f"Gret error: {exc}", file=sys.stderr)
 
