@@ -2,7 +2,7 @@
 
 ## 1. Install the Gret extension
 
-1. Download the `gret-language-0.3.1.vsix` artifact from the latest successful Gret CI run.
+1. Download the `gret-language-0.4.0.vsix` artifact from the latest successful Gret CI run.
 2. Open VSCodroid.
 3. Open Extensions and choose the install-from-VSIX option, if present in your installed VSCodroid build.
 4. Select the downloaded VSIX and reload the editor.
