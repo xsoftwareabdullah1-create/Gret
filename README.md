@@ -1,5 +1,16 @@
 # Gret
 
+## Official website
+
+The Gret project website is published with GitHub Pages from the `website/` directory.
+
+- Website: https://xsoftwareabdullah1-create.github.io/Gret/
+- [Documentation](https://xsoftwareabdullah1-create.github.io/Gret/docs.html)
+- [First steps](https://xsoftwareabdullah1-create.github.io/Gret/tutorial.html)
+- [Install Gret](https://xsoftwareabdullah1-create.github.io/Gret/downloads.html)
+
+The Pages deployment workflow is `.github/workflows/pages.yml`. The website labels current implementation separately from planned language features.
+
 Gret is an independent programming language. Source files use **.grt**.
 
 ## Creator-defined examples
