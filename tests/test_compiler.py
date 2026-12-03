@@ -74,10 +74,10 @@ void {
         from unittest.mock import patch
         program = [gret.Input("First: "), gret.Input("Second: "), gret.Output("done")]
         output = io.StringIO()
-        with patch("sys.stdin", io.StringIO("12\\n8\\n")), redirect_stdout(output):
+        with patch("sys.stdin", io.StringIO("12" + chr(10) + "8" + chr(10))), redirect_stdout(output):
             values = gret.execute(program)
         self.assertEqual(values, ["12", "8"])
-        self.assertEqual(output.getvalue(), "First: Second: done\\n")
+        self.assertEqual(output.getvalue(), "First: Second: done" + chr(10))
 
     def test_button_click_syntax_is_parsed(self):
         self.assertEqual(gret.parse("void { button(input(click)) }"), [gret.ButtonClick()])
