@@ -31,7 +31,7 @@ The active bootstrap toolchain is **Python + C++**, with no JavaScript dependenc
 - Python frontend, source interpreter, and bytecode compiler.
 - Python bytecode interpreter.
 - Standalone C++17 VM executing the same bytecode.
-- Bytecode opcode 1 prints text; opcode 2 evaluates an arithmetic expression; opcode 4 reads terminal input.
+- Bytecode opcode 1 prints text; opcode 2 evaluates an arithmetic expression; opcode 3 requests a native Android button window; opcode 4 reads terminal input.
 
 This is a working early bootstrap, not yet a full general-purpose language. Only creator-approved Gret commands and syntax are implemented.
 
@@ -71,7 +71,7 @@ cmake --build build
 
 ## VS Code and VSCodroid
 
-The Gret extension provides `.grt` file association, syntax highlighting, source run, bytecode compilation, bytecode interpretation, and native C++ VM commands. VSCodroid is a VS Code OSS-based Android editor, so install the packaged `.vsix` extension using its Extensions view / install-from-VSIX action if that build exposes it.
+The Gret extension provides `.grt` file association, syntax highlighting, source run, native Android app run, bytecode compilation, bytecode interpretation, and native C++ VM commands. VSCodroid is a VS Code OSS-based Android editor, so install the packaged `.vsix` extension using its Extensions view / install-from-VSIX action if that build exposes it.
 
 On Android, the compiler and VM must be available to the integrated terminal. Install Python, CMake, and Clang in the VSCodroid/Termux shell, then build the VM using the Android / Termux commands above. In Gret settings, set `gret.pythonPath` to the Python executable visible in that terminal and `gret.vmPath` to the absolute path of the built `gret-vm` executable. The default values are `python3` and `gret-vm`.
 
@@ -82,10 +82,15 @@ See [docs/VSCODROID.md](docs/VSCODROID.md) for the Android setup. Extension inst
 Gret's creator decides every language command and syntax. Do not add new language constructs without the creator defining their syntax and semantics.
 
 
-## Offline browser output
+## Native Android button window
 
-Gret supports the creator-approved `button(input(click))` statement. Running a `.grt` file containing this statement with `gret filename.grt` generates a sibling `filename.html` file. Open it in a browser; it works offline and uses native HTML/CSS without JavaScript. See [docs/web-target.md](docs/web-target.md).
+The creator-defined `button(input(click))` statement opens a native Android Activity using the Gret Native Runtime companion APK. It does not generate an HTML file and does not use a browser or JavaScript. Install the companion APK from the `gret-native-android-runtime` GitHub Actions artifact, then run the `.grt` source file in Termux/VSCodroid on Android.
 
+```gret
+void {
+    button(input(click))
+}
+```
 
 ## Comments and terminal REPL
 
@@ -99,11 +104,6 @@ void {
 ```
 
 On Termux, install Gret once with `bash scripts/install-termux.sh`, then run `gret` with no filename to open the interactive terminal REPL. Enter a complete `void { ... }` block; type `exit` or `quit` to leave. To run a saved file, use `gret filename.grt`.
-
-## Offline button preview
-
-The creator-defined `button(input(click))` command is supported in a `.grt` file. Run `gret filename.grt`; Gret creates `filename.html` beside it. Open that HTML file in your browser. It is self-contained and works offline.
-
 
 ## Terminal input
 
