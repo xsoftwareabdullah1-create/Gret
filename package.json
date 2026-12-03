@@ -1,7 +1,7 @@
 {
   "name": "gret-language",
   "displayName": "Gret Language",
-  "description": "Gret .grt language support and run/compile commands for VS Code and VSCodroid.",
+  "description": "Gret .grt language support, compiler commands, and native Android app runtime integration for VS Code and VSCodroid.",
   "version": "0.4.0",
   "publisher": "xsoftwareabdullah1-create",
   "license": "MIT",
