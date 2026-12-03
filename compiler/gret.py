@@ -67,7 +67,13 @@ def calculate(expression: str) -> int | float:
     return visit(tree)
 
 
+def strip_comments(source: str) -> str:
+    """Remove creator-defined ~~~ line comments, including trailing comments."""
+    return re.sub(r"~~~[^\\r\\n]*", "", source)
+
+
 def parse(source: str) -> list[Output | Calculate | ButtonClick]:
+    source = strip_comments(source)
     tokens: list[tuple[str, str]] = []
     i = 0
     while i < len(source):
@@ -252,15 +258,46 @@ def build_web(source_path: Path, program: list[Output | Calculate | ButtonClick]
     return output
 
 
+def repl() -> int:
+    """Interactive terminal loop. Each entry is a complete void block."""
+    print("Gret interactive mode. Enter a complete void { ... } block.")
+    print("Type exit or quit to leave.")
+    while True:
+        try:
+            line = input("gret> ")
+            if line.strip() in {"exit", "quit"}:
+                return 0
+            if not line.strip():
+                continue
+            lines = [line]
+            while "{" not in "\\n".join(lines) or "\\n".join(lines).count("{") > "\\n".join(lines).count("}"):
+                lines.append(input("....> "))
+            program = parse("\\n".join(lines))
+            if any(isinstance(item, ButtonClick) for item in program):
+                print("Button instructions need a .grt file for HTML preview.")
+                print("Save this code in a .grt file, then run: gret filename.grt")
+            else:
+                execute(program)
+        except EOFError:
+            print()
+            return 0
+        except KeyboardInterrupt:
+            print("\\nUse exit to leave Gret.")
+        except ValueError as exc:
+            print(f"Gret error: {exc}", file=sys.stderr)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="gret", description="Gret compiler and interpreter")
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="command", required=False)
     for name in ("run", "compile", "exec", "web"):
         cmd = sub.add_parser(name)
         cmd.add_argument("file")
         if name == "compile":
             cmd.add_argument("-o", "--output")
     argv = sys.argv[1:]
+    if not argv:
+        return repl()
     # Convenience form: `gret program.grt` means `gret run program.grt`.
     if argv and argv[0] not in {"run", "compile", "exec", "web", "-h", "--help"} and not argv[0].startswith("-"):
         argv.insert(0, "run")
