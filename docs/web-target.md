@@ -1,4 +1,4 @@
-# Gret offline browser target
+# Gret native Android target
 
 The creator-approved source statement is:
 
@@ -8,10 +8,8 @@ void {
 }
 ```
 
-Run `gret path/to/file.grt`. When the program contains `button(input(click))`, Gret writes a sibling `.html` file (for example, `p.grt` creates `p.html`). Open that HTML file in a browser; it is self-contained and works offline. The button is a native HTML form button. Clicking it navigates to a local fragment and reveals `Button clicked` using CSS. The generated page has no JavaScript and loads no network resources.
+On Android, run the source with `gret path/to/file.grt`. Gret launches the installed `com.gret.runtime/.MainActivity` companion application through Android Activity Manager. The companion renders native Android widgets; clicking the button displays **Button clicked**.
 
-You can also force HTML generation for a source file without a button by running `gret web path/to/file.grt`.
+No HTML file is generated. No browser, JavaScript runtime, network connection, or web target is involved.
 
-The browser target currently supports Gret text output, arithmetic output, and the initial button instruction. It is a static HTML target, not yet a general-purpose GUI toolkit or a WebAssembly backend.
-
-The bytecode format uses opcode 3 for the creator-approved button instruction. The C++ VM recognizes the opcode and explains that GUI instructions must be rendered with the web target; it does not attempt to open a browser.
+The Python bootstrap frontend currently launches this native target. The standalone C++ VM validates bytecode but does not yet create Android UI windows itself.
