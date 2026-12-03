@@ -35,6 +35,10 @@ function activate(context) {
       const file = activeFile();
       if (file) runCommand("gret", [file], "Gret Interpreter", path.dirname(file));
     }),
+    vscode.commands.registerCommand("gret.runAndroidApp", () => {
+      const file = activeFile();
+      if (file) runCommand("gret", [file], "Gret Native Android App", path.dirname(file));
+    }),
     vscode.commands.registerCommand("gret.compileFile", () => {
       const file = activeFile();
       if (file) runCommand("gret", ["compile", file], "Gret Compiler", path.dirname(file));
