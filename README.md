@@ -9,7 +9,7 @@ The Gret project website is published with GitHub Pages from the `website/` dire
 - [First steps](https://xsoftwareabdullah1-create.github.io/Gret/tutorial.html)
 - [Install Gret](https://xsoftwareabdullah1-create.github.io/Gret/downloads.html)
 
-The Pages deployment workflow is `.github/workflows/pages.yml`. The website labels current implementation separately from planned language features.
+The Pages deployment workflow is `.github/workflows/pages.yml`. One-time setup: a repository owner must open Settings → Pages and set Build and deployment → Source to GitHub Actions. Then the workflow deploys website changes automatically. The website labels current implementation separately from planned language features.
 
 Gret is an independent programming language. Source files use **.grt**.
 
