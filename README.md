@@ -31,7 +31,7 @@ The active bootstrap toolchain is **Python + C++**, with no JavaScript dependenc
 - Python frontend, source interpreter, and bytecode compiler.
 - Python bytecode interpreter.
 - Standalone C++17 VM executing the same bytecode.
-- Bytecode opcode 1 prints text; opcode 2 evaluates an arithmetic expression.
+- Bytecode opcode 1 prints text; opcode 2 evaluates an arithmetic expression; opcode 4 reads terminal input.
 
 This is a working early bootstrap, not yet a full general-purpose language. Only creator-approved Gret commands and syntax are implemented.
 
@@ -103,3 +103,18 @@ On Termux, install Gret once with `bash scripts/install-termux.sh`, then run `gr
 ## Offline button preview
 
 The creator-defined `button(input(click))` command is supported in a `.grt` file. Run `gret filename.grt`; Gret creates `filename.html` beside it. Open that HTML file in your browser. It is self-contained and works offline.
+
+
+## Terminal input
+
+The creator-defined input form is:
+
+```gret
+void {
+    gret.input(take("take your first num"()))
+    gret.input(take("your second num"()))
+    gret.input(take("choose what do you want to do"()))
+}
+```
+
+Run this with `gret filename.grt` or the Gret REPL. Each prompt reads one line from the terminal, in order. The current input implementation collects the entered text during execution; Gret does not yet have creator-defined variables or expression syntax for using those values in calculations. Input is terminal-only for now and cannot be combined with the offline HTML button target.
