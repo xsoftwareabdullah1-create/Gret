@@ -121,14 +121,18 @@ int main(int argc, char** argv) {
                 if (pos != data.size()) throw std::runtime_error("trailing data after bytecode end");
                 return 0;
             }
-            if (opcode != 1 && opcode != 2 && opcode != 3) throw std::runtime_error("unknown Gret bytecode opcode");
+            if (opcode != 1 && opcode != 2 && opcode != 3 && opcode != 4) throw std::runtime_error("unknown Gret bytecode opcode");
             uint32_t length = read_u32(data, pos);
             if (length > data.size() - pos) throw std::runtime_error("truncated instruction data");
             std::string payload(reinterpret_cast<const char*>(data.data() + pos), length);
             pos += length;
             if (opcode == 1) std::cout << payload << '\n';
             else if (opcode == 2) std::cout << Calculator(payload).run() << '\n';
-            else {
+            else if (opcode == 4) {
+                std::cout << payload << std::flush;
+                std::string answer;
+                if (!std::getline(std::cin, answer)) throw std::runtime_error("input ended before a response was received");
+            } else {
                 if (payload != "Click") throw std::runtime_error("invalid Gret button instruction");
                 throw std::runtime_error("button(input(click)) requires the Gret web target; generate an offline .html file from the .grt source");
             }
