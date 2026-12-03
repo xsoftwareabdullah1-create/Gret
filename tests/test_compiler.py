@@ -15,6 +15,15 @@ class GretCompilerTests(unittest.TestCase):
     def test_creator_approved_example(self):
         self.assertEqual(gret.parse('void { gret.use("hii") }'), [gret.Output("hii")])
 
+    def test_tilde_comment_lines_and_trailing_comments(self):
+        source = """~~~ full line comment
+void {
+    gret.use("hello") ~~~ trailing comment
+    gret.use("'22/7'")
+}
+"""
+        self.assertEqual(gret.parse(source), [gret.Output("hello"), gret.Calculate("22/7")])
+
     def test_escaped_string(self):
         source = 'void { gret.use("a\\nb") }'
         self.assertEqual(gret.parse(source), [gret.Output("a\nb")])
@@ -60,6 +69,17 @@ class GretCompilerTests(unittest.TestCase):
         finally:
             source.unlink(missing_ok=True)
             source.with_suffix(".html").unlink(missing_ok=True)
+
+    def test_cli_without_arguments_starts_repl_and_exit_quits(self):
+        compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
+        result = subprocess.run(
+            [sys.executable, str(compiler)],
+            input='void { gret.use("hello") }\nexit\n',
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Gret interactive mode", result.stdout)
+        self.assertIn("hello", result.stdout)
 
     def test_cli_shortcut_generates_html_for_button_program(self):
         compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
