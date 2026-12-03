@@ -117,4 +117,4 @@ void {
 }
 ```
 
-Run this with `gret filename.grt` or the Gret REPL. Each prompt reads one line from the terminal, in order. The current input implementation collects the entered text during execution; Gret does not yet have creator-defined variables or expression syntax for using those values in calculations. Input is terminal-only for now and cannot be combined with the offline HTML button target.
+Run this with `gret filename.grt` or the Gret REPL. Each prompt reads one line from the terminal, in order. The current input implementation collects the entered text during execution; Gret does not yet have creator-defined variables or expression syntax for using those values in calculations. Input is terminal-only for now and cannot be combined with the native Android button window.
