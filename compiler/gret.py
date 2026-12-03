@@ -283,7 +283,7 @@ def repl() -> int:
                 source = "\n".join(lines)
                 while source.count("{") > source.count("}"):
                     lines.append(input("....> "))
-                    source = "\\n".join(lines)
+                    source = "\n".join(lines)
                 program = parse(source)
 
             if any(isinstance(item, ButtonClick) for item in program):
