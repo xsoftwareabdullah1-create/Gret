@@ -85,3 +85,21 @@ Gret's creator decides every language command and syntax. Do not add new languag
 ## Offline browser output
 
 Gret supports the creator-approved `button(input(click))` statement. Running a `.grt` file containing this statement with `gret filename.grt` generates a sibling `filename.html` file. Open it in a browser; it works offline and uses native HTML/CSS without JavaScript. See [docs/web-target.md](docs/web-target.md).
+
+
+## Comments and terminal REPL
+
+Use the creator-defined `~~~` marker for a comment. Text after the marker on that line is ignored:
+
+```gret
+~~~ This is a comment
+void {
+    gret.use("hello") ~~~ this trailing comment is ignored
+}
+```
+
+On Termux, install Gret once with `bash scripts/install-termux.sh`, then run `gret` with no filename to open the interactive terminal REPL. Enter a complete `void { ... }` block; type `exit` or `quit` to leave. To run a saved file, use `gret filename.grt`.
+
+## Offline button preview
+
+The creator-defined `button(input(click))` command is supported in a `.grt` file. Run `gret filename.grt`; Gret creates `filename.html` beside it. Open that HTML file in your browser. It is self-contained and works offline.
