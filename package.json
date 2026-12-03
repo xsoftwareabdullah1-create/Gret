@@ -2,7 +2,7 @@
   "name": "gret-language",
   "displayName": "Gret Language",
   "description": "Gret .grt language support and run/compile commands for VS Code and VSCodroid.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "publisher": "xsoftwareabdullah1-create",
   "license": "MIT",
   "engines": {
@@ -49,6 +49,10 @@
       {
         "command": "gret.runNativeVm",
         "title": "Gret: Run Bytecode with C++ VM"
+      },
+      {
+        "command": "gret.runAndroidApp",
+        "title": "Gret: Run in Native Android Window"
       }
     ],
     "configuration": {
@@ -58,6 +62,11 @@
           "type": "string",
           "default": "gret-vm",
           "description": "Compiled Gret C++ VM executable; set an absolute path if it is not on PATH."
+        },
+        "gret.androidRuntimePackage": {
+          "type": "string",
+          "default": "com.gret.runtime",
+          "description": "Installed Gret native Android runtime package name."
         }
       }
     },
