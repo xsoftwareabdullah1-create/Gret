@@ -15,6 +15,6 @@ unary        = [ "+" | "-" ], primary ;
 primary      = number | "(", expression, ")" ;
 number       = digit, { digit }, [ ".", digit, { digit } ] ;
 
-(* button(input(click)) creates a clickable button in the offline HTML target. *)
+(* button(input(click)) requests a clickable button in the native Android target. *)
 
 (* A ~~~ comment runs to the end of its line. *)
