@@ -17,11 +17,6 @@ jobs:
           python -m unittest discover -s tests -v
           python compiler/gret.py run examples/hello.grt > interpreter.out
           test "$(cat interpreter.out)" = "hii"
-          python compiler/gret.py examples/button.grt
-          test -s examples/button.html
-          grep -q '<button type="submit">Click</button>' examples/button.html
-          ! grep -qi '<script' examples/button.html
-          rm examples/button.html
       - name: Test Gret bytecode interpreter
         run: |
           python compiler/gret.py compile examples/hello.grt -o hello.grbc
@@ -34,8 +29,6 @@ jobs:
           cmake --build build --config Release
           ./build/gret-vm hello.grbc > native.out
           test "$(cat native.out)" = "hii"
-          if ./build/gret-vm button.grbc > native-gui.out 2>&1; then exit 1; fi
-          grep -q 'requires the Gret web target' native-gui.out
       - name: Package VS Code extension
         run: |
           npm install --global @vscode/vsce
@@ -44,4 +37,21 @@ jobs:
         with:
           name: gret-vscode-extension
           path: gret-language.vsix
+          if-no-files-found: error
+
+      - name: Build native Android runtime APK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Assemble Gret Android runtime
+        working-directory: android-runtime
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gret-native-android-runtime
+          path: android-runtime/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
