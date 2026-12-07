@@ -12,6 +12,20 @@ SPEC.loader.exec_module(gret)
 
 
 class GretCompilerTests(unittest.TestCase):
+    def test_repl_help_is_a_builtin_command(self):
+        compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
+        result = subprocess.run(
+            [sys.executable, str(compiler)],
+            input="help\\nexit\\n",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Gret REPL commands:", result.stdout)
+        self.assertIn('void { gret.use("Hello") }', result.stdout)
+        self.assertNotIn("program must start with 'void'", result.stderr)
+
     def test_creator_approved_example(self):
         self.assertEqual(gret.parse('void { gret.use("hii") }'), [gret.Output("hii")])
 
