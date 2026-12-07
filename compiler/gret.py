@@ -272,14 +272,24 @@ def launch_android_native(program: list[Output | Calculate | Input | ButtonClick
 
 def repl() -> int:
     """Interactive terminal loop. Each entry is a complete void block."""
-    print("Gret interactive mode. Enter a complete void { ... } block.")
-    print("REPL controls: clear, exit, quit")
+    print("Gret interactive mode. Type help for commands.")
+    print("REPL controls: help, clear, exit, quit")
     while True:
         try:
             line = input("gret> ")
             command = line.strip().lower()
             if command in {"exit", "quit"}:
                 return 0
+            if command in {"help", "?"}:
+                print("Gret REPL commands:")
+                print("  help, ?       Show this help")
+                print("  clear         Clear the terminal")
+                print("  exit, quit    Leave the REPL")
+                print("Gret programs must use a void block:")
+                print('  void { gret.use("Hello") }')
+                print("  void { gret.use(\"'22+3'\") }  # prints 25")
+                print("Supported statements: gret.use(...), gret.input(take(...())), button(input(click))")
+                continue
             if command == "clear":
                 # Terminal control only; this is not a Gret source-language command.
                 print("\033[2J\033[H", end="", flush=True)
