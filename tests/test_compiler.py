@@ -16,7 +16,7 @@ class GretCompilerTests(unittest.TestCase):
         compiler = Path(__file__).parents[1] / "compiler" / "gret.py"
         result = subprocess.run(
             [sys.executable, str(compiler)],
-            input="help\\nexit\\n",
+            input="help\nexit\n",
             capture_output=True,
             text=True,
             check=False,
